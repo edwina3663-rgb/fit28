@@ -132,6 +132,7 @@ label.f{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
 .rbox .cd{font-size:clamp(64px,22vw,110px);font-weight:800;color:var(--deep);line-height:1;font-variant-numeric:tabular-nums}
 .rbox .fig{max-width:380px;margin:0 auto;background:#fff;border-radius:24px;padding:6px}
 .rbox .rest{background:var(--sage2)}
+.mdot{width:14px;height:14px;border-radius:50%;background:var(--lav);display:inline-block;transition:transform .08s}.mdot.on{background:var(--purple);transform:scale(1.5)}
 .rbox .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
 #toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--deep);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;opacity:0;transition:.3s;z-index:80;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translateX(-50%)}
@@ -177,10 +178,16 @@ const DEF_REWARDS=[
   {id:'r3',n:'追劇一晚',c:80,type:'other'},
   {id:'r4',n:'買一件新衣服',c:600,type:'other'}
 ];
+const PRESETS=[
+  {id:'p_hip5',name:'🦴 髖關節放鬆 5 分',ex:['goddess','hydrant','clamshell','butterfly','figure4'],w:45,r:15,rounds:1},
+  {id:'p_hip10',name:'🦴 髖關節放鬆 10 分',ex:['squathold','goddess','hydrant','clamshell','frog','butterfly','ninety','hipflexor','figure4','sumosquat'],w:45,r:15,rounds:1},
+  {id:'p_desk5',name:'🧍‍♀️ 久坐救星 5 分',ex:['catcow','wallangel','tspine','hipflexor','downdog'],w:45,r:15,rounds:1},
+  {id:'p_desk10',name:'🧍‍♀️ 久坐救星 10 分',ex:['catcow','wallangel','tspine','hipflexor','downdog','shoulder','birddog','superman','fold','sidebend'],w:45,r:15,rounds:1}
+];
 const defaults=()=>({v:1,start:todayStr(),dur:30,voice:true,done:{},tests:{},points:0,plog:[],awarded:{},
-  fast:{plan:'16:8',win:'11:00',active:null,hist:[],notified:false},food:[],body:[],water:{goal:8,ml:250,log:{}},sessions:[],rewards:DEF_REWARDS.map(r=>({...r})),redeem:[]});
+  fast:{plan:'16:8',win:'11:00',active:null,hist:[],notified:false},food:[],body:[],water:{goal:8,ml:250,log:{}},sessions:[],custom:PRESETS.map(c=>({...c,ex:[...c.ex]})),round:1,rounds:[],metro:{on:true,bpm:180},cloud:{url:'',key:'',last:0,lastDay:''},rewards:DEF_REWARDS.map(r=>({...r})),redeem:[]});
 let S=defaults();
-const mergeState=o=>{const d=defaults();return {...d,...o,fast:{...d.fast,...(o.fast||{})},water:{...d.water,...(o.water||{}),log:{...((o.water||{}).log||{})}}}};
+const mergeState=o=>{const d=defaults();if(!Array.isArray(o.custom))o.custom=d.custom;return {...d,...o,metro:{...d.metro,...(o.metro||{})},cloud:{...d.cloud,...(o.cloud||{})},fast:{...d.fast,...(o.fast||{})},water:{...d.water,...(o.water||{}),log:{...((o.water||{}).log||{})}}}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=mergeState(JSON.parse(raw))}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('儲存空間滿了，請刪掉一些飲食照片');return false}}
 
@@ -309,17 +316,124 @@ const EX={
  calfraise:{n:'站姿提踵',e:'👟',steps:['雙腳與臀部同寬站好，可以輕扶牆','腳跟慢慢往上抬，用腳尖站高','在最高點停 1 秒','慢慢放下腳跟'],bad:'身體往前倒、放下太快',easy:'扶著椅背做，或一次只抬一點點',
   A:P({e1:[88,64],w1:[96,78],e2:[112,64],w2:[104,78]}),
   B:{h:[100,20],n:[100,36],p:[100,72],e1:[88,56],w1:[96,70],e2:[112,56],w2:[104,70],k1:[96,96],f1:[95,122],k2:[104,96],f2:[105,122]}},
+ /* ===== 深蹲家族 ===== */
+ boxsquat:{n:'箱上深蹲',e:'🪑',prop:'stool',steps:['身後放一張椅子，雙腳與肩同寬','臀部往後坐，輕輕碰到椅面','不要整個坐下去，碰到就站起來','站起來時夾緊臀部'],bad:'一屁股坐下去休息、膝蓋往內夾',easy:'換高一點的椅子',
+  A:P({p:[102,80],e1:[88,52],w1:[74,52],e2:[90,54],w2:[76,54],k1:[100,103],f1:[100,126],k2:[103,103],f2:[103,126]}),
+  B:{h:[90,54],n:[94,68],p:[116,96],e1:[80,70],w1:[64,68],e2:[82,72],w2:[66,70],k1:[92,100],f1:[100,126],k2:[95,101],f2:[103,126]}},
+ squathold:{n:'深蹲停留',e:'🧘‍♀️',steps:['雙腳比肩稍寬，腳尖微微朝外','慢慢蹲到最低，腳跟盡量踩地','雙手合掌在胸前，用手肘輕推膝蓋往外','保持呼吸，停留不動'],bad:'腳跟離地、整個人往後倒',easy:'腳跟下面墊一本書，或扶著桌腳',
+  A:{h:[92,62],n:[96,76],p:[114,108],e1:[88,92],w1:[84,78],e2:[90,94],w2:[86,80],k1:[90,98],f1:[100,126],k2:[93,99],f2:[103,126]},
+  B:{h:[92,60],n:[96,74],p:[114,106],e1:[88,90],w1:[84,76],e2:[90,92],w2:[86,78],k1:[90,97],f1:[100,126],k2:[93,98],f2:[103,126]}},
+ pausesquat:{n:'暫停深蹲',e:'⏸️',steps:['和一般深蹲一樣站好','慢慢蹲到最低','在最低點停 3 秒，不要彈起來','再穩穩站起來'],bad:'停的時候屁股往下掉、膝蓋往內夾',easy:'停 1 秒就好，或蹲淺一點',
+  A:P({p:[102,80],e1:[88,52],w1:[74,52],e2:[90,54],w2:[76,54],k1:[100,103],f1:[100,126],k2:[103,103],f2:[103,126]}),
+  B:{h:[90,54],n:[94,68],p:[116,96],e1:[80,70],w1:[64,68],e2:[82,72],w2:[66,70],k1:[92,100],f1:[100,126],k2:[95,101],f2:[103,126]}},
+ sumosquat:{n:'相撲深蹲',e:'🍙',steps:['雙腳打開約兩倍肩寬，腳尖朝外 45 度','雙手在胸前交握','往下蹲，膝蓋朝腳尖的方向打開','用大腿內側和臀部的力量站起來'],bad:'膝蓋往內倒、上半身往前彎',easy:'蹲淺一點，或扶著椅背做',
+  A:P({k1:[86,103],f1:[80,126],k2:[114,103],f2:[120,126],e1:[90,62],w1:[98,58],e2:[110,62],w2:[102,58]}),
+  B:{h:[100,46],n:[100,62],p:[100,96],e1:[90,80],w1:[98,76],e2:[110,80],w2:[102,76],k1:[78,104],f1:[80,126],k2:[122,104],f2:[120,126]}},
+ pulsesquat:{n:'脈衝深蹲',e:'💓',steps:['先蹲到深蹲的最低點','小幅度往上 5 公分，再蹲回去','一直保持蹲姿，不要站直','大腿會很酸，正常的！'],bad:'幅度太大變成一般深蹲、駝背',easy:'蹲淺一點再做小幅度上下',
+  A:{h:[90,54],n:[94,68],p:[116,96],e1:[80,70],w1:[64,68],e2:[82,72],w2:[66,70],k1:[92,100],f1:[100,126],k2:[95,101],f2:[103,126]},
+  B:{h:[91,48],n:[95,62],p:[114,90],e1:[81,64],w1:[65,62],e2:[83,66],w2:[67,64],k1:[93,99],f1:[100,126],k2:[96,100],f2:[103,126]}},
+ sidesquat:{n:'側蹲',e:'↔️',steps:['雙腳打開比肩寬很多','重心移到一邊，那隻腳彎曲往下蹲','另一隻腳伸直，腳掌踩地','推回中間，再換邊'],bad:'彎曲那邊的膝蓋往內倒、腳跟離地',easy:'蹲淺一點，雙手扶椅背',
+  A:{h:[93,42],n:[92,58],p:[88,92],e1:[84,76],w1:[90,72],e2:[100,76],w2:[94,72],k1:[74,106],f1:[66,126],k2:[110,108],f2:[130,126]},
+  B:{h:[107,42],n:[108,58],p:[112,92],e1:[100,76],w1:[106,72],e2:[116,76],w2:[110,72],k1:[90,108],f1:[70,126],k2:[126,106],f2:[134,126]}},
+ cossack:{n:'哥薩克蹲',e:'🕺',steps:['雙腳打開很寬','往一邊蹲到最低，另一隻腳伸直、腳尖朝上','雙手往前伸幫忙平衡','慢慢移到另一邊'],bad:'蹲的那邊腳跟離地、駝背',easy:'先做側蹲，或扶著東西做',
+  A:{h:[91,54],n:[90,70],p:[84,104],e1:[80,84],w1:[68,82],e2:[84,86],w2:[72,84],k1:[66,106],f1:[62,126],k2:[108,116],f2:[136,122]},
+  B:{h:[109,54],n:[110,70],p:[116,104],e1:[116,86],w1:[128,84],e2:[120,84],w2:[132,82],k1:[92,116],f1:[64,122],k2:[134,106],f2:[138,126]}},
+ /* ===== 髖關節 ===== */
+ goddess:{n:'女神蹲',e:'🔱',steps:['雙腳打開很寬，腳尖朝外','往下蹲，膝蓋往外打開','雙手舉成仙人掌的樣子','可以停住，或小幅度上下'],bad:'膝蓋往內倒、屁股往後翹',easy:'蹲淺一點，手放腰上',
+  A:{h:[100,42],n:[100,58],p:[100,94],e1:[82,56],w1:[82,40],e2:[118,56],w2:[118,40],k1:[76,100],f1:[80,126],k2:[124,100],f2:[120,126]},
+  B:{h:[100,34],n:[100,50],p:[100,86],e1:[82,48],w1:[82,32],e2:[118,48],w2:[118,32],k1:[80,104],f1:[80,126],k2:[120,104],f2:[120,126]}},
+ hydrant:{n:'消防栓式',e:'🧯',steps:['四足跪姿，手在肩膀下、膝蓋在臀部下','膝蓋保持彎曲，往側邊抬起','抬到和臀部差不多高','慢慢放下，時間過一半換腳'],bad:'身體跟著歪、腰往下塌',easy:'抬低一點',
+  A:{h:[48,84],n:[62,90],p:[118,92],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,124],f1:[146,126],k2:[121,124],f2:[149,126]},
+  B:{h:[48,84],n:[62,90],p:[118,92],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[122,102],f1:[146,108],k2:[121,124],f2:[149,126]}},
+ clamshell:{n:'蚌殼式',e:'🐚',steps:['側躺，下面的手枕著頭','膝蓋彎曲，雙腳併攏','腳跟靠在一起，上面的膝蓋往上打開','慢慢合起來，時間過一半換邊'],bad:'骨盆往後翻',easy:'打開小一點',
+  A:{h:[40,108],n:[54,114],p:[104,118],e1:[74,112],w1:[80,124],e2:[42,124],w2:[28,120],k1:[126,121],f1:[146,112],k2:[126,123],f2:[146,114]},
+  B:{h:[40,108],n:[54,114],p:[104,118],e1:[74,112],w1:[80,124],e2:[42,124],w2:[28,120],k1:[120,102],f1:[146,112],k2:[126,123],f2:[146,114]}},
+ frog:{n:'青蛙趴',e:'🐸',steps:['跪趴，前臂撐地','膝蓋往兩邊打開，小腿和大腿成 90 度','屁股慢慢往後坐，感覺大腿內側伸展','不要硬壓，膝蓋痛就停'],bad:'硬壓到會痛、腰往下塌',easy:'膝蓋不要開那麼寬，下面墊毛巾',
+  A:{h:[50,98],n:[64,104],p:[106,102],e1:[62,124],w1:[42,124],e2:[65,124],w2:[45,124],k1:[104,125],f1:[128,126],k2:[106,124],f2:[130,125]},
+  B:{h:[56,104],n:[70,110],p:[116,108],e1:[62,124],w1:[42,124],e2:[65,124],w2:[45,124],k1:[104,125],f1:[128,126],k2:[106,124],f2:[130,125]}},
+ butterfly:{n:'蝴蝶式',e:'🦋',steps:['坐在地上，腳掌貼在一起','雙手握住腳掌','膝蓋慢慢往地板放','背打直，可以輕輕上下拍動膝蓋'],bad:'駝背、用手硬壓膝蓋',easy:'腳離身體遠一點',
+  A:{h:[100,64],n:[100,80],p:[100,116],e1:[88,100],w1:[96,122],e2:[112,100],w2:[104,122],k1:[76,112],f1:[94,124],k2:[124,112],f2:[106,124]},
+  B:{h:[100,64],n:[100,80],p:[100,116],e1:[88,100],w1:[96,122],e2:[112,100],w2:[104,122],k1:[74,118],f1:[94,124],k2:[126,118],f2:[106,124]}},
+ ninety:{n:'90/90 轉髖',e:'🔄',steps:['坐在地上，雙手撐在身後','雙腳打開踩地，膝蓋彎曲','兩邊膝蓋一起倒向左邊，前後腿都約 90 度','慢慢轉到右邊，像雨刷一樣'],bad:'轉太快、身體跟著倒',easy:'手撐地多一點，幅度小一點',
+  A:{h:[100,64],n:[100,80],p:[100,116],e1:[84,100],w1:[78,122],e2:[116,100],w2:[122,122],k1:[72,118],f1:[84,124],k2:[94,116],f2:[116,124]},
+  B:{h:[100,64],n:[100,80],p:[100,116],e1:[84,100],w1:[78,122],e2:[116,100],w2:[122,122],k1:[106,116],f1:[84,124],k2:[128,118],f2:[116,124]}},
+ hipflexor:{n:'跪姿髖屈肌伸展',e:'🧎‍♀️',steps:['單膝跪地，前腳往前踩','上半身挺直，夾緊後腳那邊的臀部','骨盆慢慢往前推','感覺後腳大腿前側和髖的前面被拉開，時間過一半換腳'],bad:'腰往後折、前膝超過腳尖太多',easy:'膝蓋下面墊毛巾，幅度小一點',
+  A:{h:[102,50],n:[102,64],p:[104,100],e1:[92,82],w1:[84,100],e2:[96,82],w2:[86,100],k1:[80,102],f1:[76,126],k2:[122,124],f2:[146,126]},
+  B:{h:[96,54],n:[96,68],p:[98,104],e1:[86,86],w1:[78,102],e2:[90,86],w2:[80,102],k1:[74,104],f1:[76,126],k2:[122,124],f2:[146,126]}},
+ figure4:{n:'仰躺 4 字伸展',e:'4️⃣',steps:['躺下，膝蓋彎曲，腳掌踩地','一腳的腳踝放到另一腳的膝蓋上','雙手抱住下面那隻腳的大腿，往胸口拉','感覺屁股外側被拉開，時間過一半換邊'],bad:'頭和肩膀抬起來用力',easy:'不用抱腿，腳踩地就好',
+  A:{h:[38,114],n:[52,118],p:[104,120],e1:[74,122],w1:[94,124],e2:[76,123],w2:[96,125],k1:[118,88],f1:[128,102],k2:[124,98],f2:[144,124]},
+  B:{h:[38,114],n:[52,118],p:[104,120],e1:[84,106],w1:[112,98],e2:[86,107],w2:[114,99],k1:[112,84],f1:[122,96],k2:[118,92],f2:[132,108]}},
+ /* ===== 低衝擊有氧 ===== */
+ stepjack:{n:'開合步',e:'⭐',steps:['站直，雙手放兩側','一腳往旁邊跨出去，同時雙手往上舉','收回來，換另一腳','節奏可以越來越快，但不用跳'],bad:'聳肩、腳步拖地',easy:'手只舉到肩膀高度',
+  A:P({}),B:P({k2:[114,104],f2:[124,126],e1:[84,36],w1:[74,20],e2:[116,36],w2:[126,20]})},
+ boxing:{n:'原地拳擊',e:'🥊',steps:['一腳在前、一腳在後，膝蓋微彎','雙手握拳護在臉前','左右手輪流往前出拳','出拳時身體跟著轉，記得呼吸'],bad:'手肘打直鎖死、憋氣',easy:'放慢速度，一拳一拳來',
+  A:{h:[98,30],n:[98,46],p:[102,82],e1:[82,52],w1:[64,50],e2:[104,62],w2:[96,52],k1:[94,104],f1:[90,126],k2:[108,104],f2:[112,126]},
+  B:{h:[98,30],n:[98,46],p:[102,82],e1:[92,62],w1:[88,52],e2:[82,54],w2:[64,52],k1:[94,104],f1:[90,126],k2:[108,104],f2:[112,126]}},
+ kneetwist:{n:'抬膝扭轉',e:'🌀',steps:['站直，雙手放在頭後','抬起左膝，用右手肘去碰','放下後換邊','肚子用力，身體跟著扭轉'],bad:'駝背去找膝蓋、速度太快',easy:'不用碰到，膝蓋抬到腰的高度就好',
+  A:P({k1:[90,84],f1:[94,104],e1:[84,40],w1:[94,30],e2:[104,70],w2:[96,58]}),
+  B:P({k2:[110,84],f2:[106,104],e2:[116,40],w2:[106,30],e1:[96,70],w1:[104,58]})},
+ sideshuffle:{n:'側滑步',e:'🦀',steps:['雙腳打開、膝蓋微彎，像要防守','往左邊小步移動兩步','再往右邊移動兩步','腳步輕快，保持低重心'],bad:'站太直、雙腳交叉',easy:'步伐小一點、慢一點',
+  A:{h:[90,32],n:[90,48],p:[90,84],e1:[80,64],w1:[84,52],e2:[100,64],w2:[96,52],k1:[80,104],f1:[76,126],k2:[100,104],f2:[104,126]},
+  B:{h:[110,32],n:[110,48],p:[110,84],e1:[100,64],w1:[104,52],e2:[120,64],w2:[116,52],k1:[100,104],f1:[96,126],k2:[120,104],f2:[124,126]}},
+ /* ===== 核心 ===== */
+ legraise:{n:'仰臥抬腿',e:'🦵',steps:['躺下，雙手放在身體兩側或屁股下面','雙腳併攏伸直','慢慢把腳抬到和地板垂直','再慢慢放下，不要碰到地板'],bad:'腰拱起來離開地面',easy:'膝蓋彎曲做，或一次抬一隻腳',
+  A:{h:[38,114],n:[52,118],p:[104,120],e1:[74,122],w1:[94,124],e2:[76,123],w2:[96,125],k1:[132,118],f1:[160,114],k2:[133,120],f2:[161,116]},
+  B:{h:[38,114],n:[52,118],p:[104,120],e1:[74,122],w1:[94,124],e2:[76,123],w2:[96,125],k1:[112,94],f1:[118,66],k2:[114,95],f2:[120,67]}},
+ planktap:{n:'平板觸肩',e:'👋',steps:['高平板姿勢，雙手撐在肩膀下','一手抬起來，拍對側肩膀','放回去換手','屁股不要左右晃'],bad:'屁股翹高、身體跟著搖',easy:'雙腳打開寬一點，或膝蓋著地',
+  A:{h:[44,78],n:[56,84],p:[110,102],e1:[58,104],w1:[58,124],e2:[61,104],w2:[61,124],k1:[140,112],f1:[170,123],k2:[142,113],f2:[172,124]},
+  B:{h:[44,78],n:[56,84],p:[110,102],e1:[70,104],w1:[60,90],e2:[61,104],w2:[61,124],k1:[140,112],f1:[170,123],k2:[142,113],f2:[172,124]}},
+ russiantwist:{n:'俄羅斯轉體',e:'🪆',steps:['坐著，膝蓋彎曲，腳跟著地','上半身往後傾約 45 度','雙手交握，左右轉動身體','眼睛跟著手移動'],bad:'駝背、只轉手不轉身體',easy:'身體不要倒那麼後面',
+  A:{h:[105,66],n:[104,82],p:[100,116],e1:[84,96],w1:[78,104],e2:[92,98],w2:[80,106],k1:[90,98],f1:[86,122],k2:[110,98],f2:[114,122]},
+  B:{h:[105,66],n:[104,82],p:[100,116],e1:[108,98],w1:[120,104],e2:[116,96],w2:[122,106],k1:[90,98],f1:[86,122],k2:[110,98],f2:[114,122]}},
+ bearhold:{n:'熊爬撐',e:'🐻',steps:['四足跪姿，手在肩膀下、膝蓋在臀部下','腳尖踩地，膝蓋離地約 2 公分','背保持平，停住不動','自然呼吸'],bad:'屁股翹高、憋氣',easy:'時間短一點，撐 10 秒休息一下',
+  A:{h:[48,84],n:[62,90],p:[118,92],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,120],f1:[140,126],k2:[121,120],f2:[143,126]},
+  B:{h:[48,83],n:[62,89],p:[118,90],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,117],f1:[140,126],k2:[121,117],f2:[143,126]}},
+ /* ===== 臀部 ===== */
+ singlebridge:{n:'單腳臀橋',e:'🌉',steps:['躺下，膝蓋彎曲','一腳伸直抬起，和另一腳的大腿同高','用踩地那隻腳把骨盆往上推','停 1 秒再放下，時間過一半換腳'],bad:'骨盆歪一邊、用腰頂',easy:'先做雙腳臀橋',
+  A:{h:[38,114],n:[52,118],p:[104,122],e1:[74,122],w1:[94,124],e2:[76,123],w2:[96,125],k1:[128,100],f1:[152,96],k2:[131,97],f2:[151,124]},
+  B:{h:[38,114],n:[52,118],p:[104,98],e1:[74,122],w1:[94,124],e2:[76,123],w2:[96,125],k1:[130,86],f1:[154,78],k2:[135,91],f2:[151,124]}},
+ donkey:{n:'驢子踢腿',e:'🫏',steps:['四足跪姿','一腳膝蓋保持 90 度','腳掌往天花板推上去','夾緊屁股，慢慢放下，時間過一半換腳'],bad:'腰往下塌、抬太高變成用腰',easy:'抬低一點',
+  A:{h:[48,84],n:[62,90],p:[118,92],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,124],f1:[146,126],k2:[121,124],f2:[149,126]},
+  B:{h:[48,84],n:[62,90],p:[118,92],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[142,90],f1:[144,66],k2:[121,124],f2:[149,126]}},
+ /* ===== 上背和姿勢 ===== */
+ wallangel:{n:'天使牆',e:'👼',steps:['背貼牆站，腳離牆一小步','手臂舉起貼牆，像「W」的樣子','手臂沿著牆往上滑成「Y」','再滑回來，手和背都盡量貼牆'],bad:'腰離開牆、聳肩',easy:'手不用完全貼牆',
+  A:P({e1:[78,52],w1:[78,36],e2:[122,52],w2:[122,36]}),B:P({e1:[84,34],w1:[78,14],e2:[116,34],w2:[122,14]})},
+ catcow:{n:'貓牛式',e:'🐈',steps:['四足跪姿','吸氣，肚子往下、抬頭看前面（牛）','吐氣，背往上拱、低頭看肚子（貓）','跟著呼吸慢慢做'],bad:'動作太快、只動脖子',easy:'幅度小一點',
+  A:{h:[46,78],n:[62,90],p:[118,94],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,124],f1:[146,126],k2:[121,124],f2:[149,126]},
+  B:{h:[54,104],n:[64,92],p:[118,90],e1:[62,108],w1:[62,126],e2:[65,108],w2:[65,126],k1:[118,124],f1:[146,126],k2:[121,124],f2:[149,126]}},
+ tspine:{n:'胸椎旋轉',e:'📖',steps:['側躺，膝蓋彎曲疊在一起','雙手往前伸直合在一起','上面的手像翻書一樣，往另一邊打開','眼睛跟著手，慢慢轉回來，時間過一半換邊'],bad:'膝蓋跟著打開',easy:'打開一半就好',
+  A:{h:[40,108],n:[54,114],p:[104,118],e1:[46,104],w1:[34,96],e2:[44,116],w2:[32,110],k1:[118,106],f1:[138,116],k2:[118,108],f2:[138,118]},
+  B:{h:[40,108],n:[54,114],p:[104,118],e1:[66,98],w1:[80,86],e2:[44,116],w2:[32,110],k1:[118,106],f1:[138,116],k2:[118,108],f2:[138,118]}},
+ downdog:{n:'下犬式',e:'🐕‍🦺',steps:['從高平板開始','屁股往上、往後推，身體變成倒 V','腳跟往地板壓，膝蓋可以微彎','頭放鬆在兩手中間'],bad:'駝背、聳肩',easy:'膝蓋彎多一點',
+  A:{h:[44,78],n:[56,84],p:[110,102],e1:[58,104],w1:[58,124],e2:[61,104],w2:[61,124],k1:[140,112],f1:[170,123],k2:[142,113],f2:[172,124]},
+  B:{h:[58,106],n:[66,96],p:[100,62],e1:[60,110],w1:[56,124],e2:[63,110],w2:[59,124],k1:[118,94],f1:[134,124],k2:[120,95],f2:[136,124]}},
+ /* ===== 平衡 ===== */
+ singlestand:{n:'單腳站立',e:'🦩',steps:['站直，一腳膝蓋抬起','雙手往兩側打開幫忙平衡','眼睛看前方一個固定點','時間過一半換腳，想挑戰可以閉眼'],bad:'身體一直晃、憋氣',easy:'扶著牆或椅背',
+  A:P({k1:[90,86],f1:[96,106],e1:[82,58],w1:[66,60],e2:[118,58],w2:[134,60]}),
+  B:P({k1:[90,86],f1:[96,106],e1:[82,56],w1:[66,54],e2:[118,60],w2:[134,66]})},
+ singledl:{n:'單腳硬舉',e:'⚖️',steps:['單腳站，另一腳微微往後','上半身往前傾，後腳同時往後抬','身體和後腳盡量成一直線','用臀部的力量回到站姿，時間過一半換腳'],bad:'骨盆往外翻、駝背',easy:'後腳腳尖點地，或扶著椅子',
+  A:{h:[100,28],n:[100,44],p:[102,80],e1:[94,62],w1:[92,80],e2:[106,62],w2:[108,80],k1:[102,103],f1:[100,126],k2:[108,102],f2:[116,120]},
+  B:{h:[56,82],n:[70,84],p:[104,80],e1:[70,100],w1:[70,114],e2:[72,100],w2:[72,114],k1:[102,104],f1:[100,126],k2:[130,78],f2:[156,76]}},
  sidebend:{n:'側彎伸展',e:'🌙',steps:['雙腳站穩','一手往上舉','身體往另一側彎，感覺側腰被拉長','時間過一半換邊'],bad:'身體往前倒',easy:'手扶腰做',
   A:P({h:[90,30],n:[96,45],e1:[84,30],w1:[76,14],e2:[110,62],w2:[112,78]}),
   B:P({h:[110,30],n:[104,45],e2:[116,30],w2:[124,14],e1:[90,62],w1:[88,78]})}
 };
+const CATS={squat:'深蹲',leg:'腿部',hip:'髖關節',cardio:'有氧',core:'核心',glute:'臀部',upper:'上半身',posture:'姿勢',balance:'平衡',stretch:'伸展'};
+const META={slowjog:['cardio',1],march:['cardio',1],armcircle:['cardio',1],squat:['squat',2],kneepushup:['upper',1],pushup:['upper',3],bridge:['glute',1],plank:['core',2],lunge:['leg',2],climber:['core',2],sideplank:['core',3],bulgarian:['leg',3],superman:['posture',2],wallsit:['leg',2],deadbug:['core',2],quad:['stretch',1],fold:['stretch',1],shoulder:['stretch',1],sidebend:['stretch',1],birddog:['core',1],sideleg:['hip',1],calfraise:['leg',1],
+ boxsquat:['squat',1],squathold:['squat',1],pausesquat:['squat',2],sumosquat:['squat',2],pulsesquat:['squat',3],sidesquat:['squat',3],cossack:['squat',4],
+ goddess:['hip',2],hydrant:['hip',1],clamshell:['hip',1],frog:['hip',2],butterfly:['hip',1],ninety:['hip',2],hipflexor:['hip',1],figure4:['hip',1],
+ stepjack:['cardio',1],boxing:['cardio',1],kneetwist:['cardio',2],sideshuffle:['cardio',1],
+ legraise:['core',2],planktap:['core',2],russiantwist:['core',2],bearhold:['core',2],singlebridge:['glute',3],donkey:['glute',1],
+ wallangel:['posture',1],catcow:['posture',1],tspine:['posture',1],downdog:['posture',2],singlestand:['balance',1],singledl:['balance',3]};
+Object.entries(META).forEach(([id,[c,l]])=>{if(EX[id]){EX[id].cat=c;EX[id].lv=l}});
+const stars=n=>'⭐'.repeat(n||1);
 const BONES=[['p','k2','bk'],['k2','f2','bk'],['n','e2','bk'],['e2','w2','bk'],['n','p','fr'],['p','k1','fr'],['k1','f1','fr'],['n','e1','fr'],['e1','w1','fr']];
 /* Q 版小女生（漫畫風 v3）：約 2 頭身、圓臉大眼、細描邊、馬尾蝴蝶結、會換表情 */
 const GIRL={skin:'#FBE3D4',skinB:'#F0D2C1',ol:'#7D6673',shirt:'#B7A6CF',shirtB:'#CDC2DE',shorts:'#E9D9A6',shortsB:'#F1E6C4',hair:'#5B4B55',hairHi:'#8A7684',eye:'#3B302C'};
 const HR=22;
-const FRONT_FACE=['armcircle','shoulder','sidebend','slowjog','march','calfraise'],UP_FACE=['bridge','deadbug'];
-const HARD=['plank','pushup','kneepushup','sideplank','wallsit','superman','bulgarian','climber','squat','lunge'];
-const RELAX=['quad','fold','shoulder','sidebend'];
+const FRONT_FACE=['armcircle','shoulder','sidebend','slowjog','march','calfraise','sumosquat','sidesquat','cossack','goddess','butterfly','ninety','stepjack','kneetwist','sideshuffle','russiantwist','wallangel','singlestand'],UP_FACE=['bridge','deadbug','figure4','legraise','singlebridge'];
+const HARD=['plank','pushup','kneepushup','sideplank','wallsit','superman','bulgarian','climber','squat','lunge','pausesquat','pulsesquat','cossack','sidesquat','goddess','legraise','planktap','russiantwist','bearhold','singlebridge','boxsquat'];
+const RELAX=['quad','fold','shoulder','sidebend','squathold','frog','butterfly','hipflexor','figure4','catcow','tspine','ninety'];
 function chibify(P,lift){
   const k={t:.64,u:.7,f:.68,th:.68,sh:.64};
   const go=(a,b,s)=>[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];
@@ -395,6 +509,7 @@ function figure(id){
     return L(A.p,A[k],B.p,B[k],GIRL.ol,11.4)+L(A[k],A[f],B[k],B[f],GIRL.ol,11)+L(A.p,A[k],B.p,B[k],sk,9)+L(A[k],A[f],B[k],B[f],sk,8.6)+OL(A.p,mx(A.p,A[k],.55),B.p,mx(B.p,B[k],.55),so,14)+shoe(A[f],B[f],back)};
   let s=`<svg viewBox="10 6 180 134" class="fig" role="img" aria-label="${e.n}"><rect x="6" y="127" width="188" height="6" rx="3" fill="#EDE3C4"/>`;
   if(e.prop==='chair'){const x=A.f2[0]-8,y=A.f2[1]+4;s+=`<rect x="${x}" y="${y}" width="36" height="6" rx="3" fill="#D8B4B0"/><rect x="${x+3}" y="${y+6}" width="4" height="${127-y-6}" fill="#D8B4B0"/><rect x="${x+29}" y="${y+6}" width="4" height="${127-y-6}" fill="#D8B4B0"/><rect x="${x+29}" y="${y-30}" width="4" height="32" fill="#D8B4B0"/>`}
+  if(e.prop==='stool'){const x=B.p[0]-10,y=B.p[1]+9;s+=`<rect x="${x}" y="${y}" width="28" height="6" rx="3" fill="#D8B4B0"/><rect x="${x+3}" y="${y+6}" width="4" height="${Math.max(0,127-y-6)}" fill="#D8B4B0"/><rect x="${x+21}" y="${y+6}" width="4" height="${Math.max(0,127-y-6)}" fill="#D8B4B0"/>`}
   if(e.prop==='wall'){const x=Math.max(A.p[0],A.n[0])+12;s+=`<rect x="${x}" y="8" width="12" height="120" rx="3" fill="#E4DCEB"/>`}
   s+=leg('k2','f2',true)+arm('e2','w2',true);
   s+=OL(A.p,mx(A.p,A.n,.25),B.p,mx(B.p,B.n,.25),GIRL.shorts,23)+OL(A.n,mx(A.n,A.p,.62),B.n,mx(B.n,B.p,.62),GIRL.shirt,25);
@@ -410,14 +525,15 @@ function figure(id){
 
 /* ================= 28 天課表 ================= */
 const PROG={
- 1:{t:'打基礎',A:['squat','kneepushup','bridge','plank','slowjog'],B:['calfraise','kneepushup','birddog','bridge','sideleg'],w:40,r:20},
- 2:{t:'加強',A:['lunge','kneepushup','climber','sideplank','squat','bridge'],B:['squat','birddog','sideleg','climber','calfraise','plank'],w:45,r:15},
- 3:{t:'強化',A:['bulgarian','pushup','superman','wallsit','climber','deadbug'],B:['lunge','pushup','birddog','wallsit','sideleg','deadbug'],w:45,r:15},
- 4:{t:'挑戰',A:['squat','pushup','lunge','plank','climber','sideplank','bridge','superman'],B:['bulgarian','pushup','calfraise','birddog','climber','sideleg','wallsit','deadbug'],w:50,r:10}
+ 1:{t:'打基礎',A:['squat','kneepushup','bridge','plank','slowjog'],B:['calfraise','kneepushup','birddog','bridge','sideleg'],w:40,r:20,warm:['armcircle','stepjack']},
+ 2:{t:'加強',A:['lunge','kneepushup','climber','sideplank','pausesquat','bridge'],B:['sumosquat','birddog','clamshell','climber','donkey','plank'],w:45,r:15,warm:['boxing','kneetwist']},
+ 3:{t:'強化',A:['bulgarian','pushup','superman','wallsit','pulsesquat','deadbug'],B:['sidesquat','pushup','planktap','goddess','singlebridge','legraise'],w:45,r:15,warm:['stepjack','sideshuffle']},
+ 4:{t:'挑戰',A:['cossack','pushup','lunge','plank','climber','sideplank','bridge','superman'],B:['bulgarian','planktap','singledl','bearhold','russiantwist','singlebridge','goddess','deadbug'],w:50,r:10,warm:['boxing','kneetwist']}
 };
 const abOf=d=>d%2?'A':'B';
 const listOf=d=>PROG[weekOf(d)][abOf(d)];
-const RECOVERY=[7,14,21];const COOL=['quad','fold','shoulder','sidebend','fold'];
+const RECOVERY=[7,14,21];const COOL_POOL=['quad','fold','butterfly','hipflexor','shoulder','figure4','catcow','sidebend','tspine','frog','downdog'];
+const coolOf=(d,n)=>{const o=[];for(let i=0;i<n;i++)o.push(COOL_POOL[(d*3+i)%COOL_POOL.length]);return o};
 const DUR_PTS={5:5,10:10,30:30};
 const weekOf=d=>d<=7?1:d<=14?2:d<=21?3:4;
 function fillMain(out,list,w,r,budget){
@@ -429,13 +545,17 @@ function fillMain(out,list,w,r,budget){
 }
 function buildSession(day,dur){
   const out=[];const add=(ex,sec,kind)=>out.push({ex,sec,kind});
-  if(RECOVERY.includes(day)){add('slowjog',{5:180,10:420,30:1500}[dur],'warm');COOL.slice(0,{5:2,10:3,30:5}[dur]).forEach(e=>add(e,60,'cool'));return out}
+  if(RECOVERY.includes(day)){add('slowjog',{5:180,10:420,30:1500}[dur],'warm');coolOf(day,{5:2,10:3,30:5}[dur]).forEach(e=>add(e,60,'cool'));return out}
   const p=PROG[weekOf(day)],L=listOf(day);
   if(dur===5){fillMain(out,L.slice(0,3),40,10,300);return out}
-  if(dur===10){add('slowjog',60,'warm');add('armcircle',60,'warm');fillMain(out,L,p.w,p.r,420);add('fold',60,'cool');return out}
-  add('slowjog',180,'warm');add('armcircle',60,'warm');add('march',60,'warm');fillMain(out,L,p.w,p.r,1200);COOL.forEach(e=>add(e,60,'cool'));return out;
+  if(dur===10){add('slowjog',60,'warm');add(p.warm[1],60,'warm');fillMain(out,L,p.w,p.r,420);add(coolOf(day,1)[0],60,'cool');return out}
+  add('slowjog',180,'warm');add(p.warm[0],60,'warm');add(p.warm[1],60,'warm');fillMain(out,L,p.w,p.r,1200);coolOf(day,5).forEach(e=>add(e,60,'cool'));return out;
 }
 const curDay=()=>diffDays(S.start,todayStr())+1;
+const kp=k=>S.round>1?`r${S.round}_${k}`:k;
+function archiveRound(endDate){S.rounds.unshift({round:S.round,start:S.start,end:endDate,done:S.done,tests:S.tests});S.round++;S.done={};S.tests={}}
+function rollover(){let moved=false;while(curDay()>28){const end=addDays(S.start,27);archiveRound(end);S.start=addDays(S.start,28);moved=true}
+  if(moved){save();viewDay=Math.min(Math.max(curDay(),1),28);setTimeout(()=>toast(`🎉 第 ${S.round} 輪開始囉！之前的紀錄都保存在「進度」頁`),600)}}
 const dayDate=d=>addDays(S.start,d-1);
 function streakFrom(d){let n=0;while(d>=1&&S.done[d]){n++;d--}return n}
 function currentStreak(){const c=Math.min(curDay(),28);return S.done[c]?streakFrom(c):streakFrom(c-1)}
@@ -449,7 +569,7 @@ let foodDate=todayStr();
 function renderHeader(){
   $('#hdrPts').textContent=`⭐ ${S.points}`;
   const c=curDay();
-  $('#hdrSub').textContent=c<1?`${md(S.start)} 開始`:c>28?'挑戰期間已結束':`第 ${c} 天・小妞和粄圓陪你`;
+  $('#hdrSub').textContent=c<1?`${md(S.start)} 開始`:`第 ${S.round} 輪・第 ${Math.min(c,28)} 天・小妞和粄圓陪你`;
 }
 $('#hdrIcon').innerHTML=dogSVG();
 $('#hdrPts').onclick=()=>go('shop');
@@ -472,12 +592,17 @@ function sessionSummary(segs){
   const uniq=[...new Set(work.map(s=>s.ex))];
   return {tot,warm,cool,work,uniq};
 }
+let wView='today',libCat='all';
+function viewTabs(){return `<div class="seg" id="wvSeg" style="margin-bottom:14px">${[['today','📅 今日課表'],['custom','🧩 自由組合'],['lib','📖 動作圖鑑']].map(([k,l])=>`<button type="button" data-wv="${k}" class="${wView===k?'on':''}">${l}</button>`).join('')}</div>`}
+function bindViewTabs(){$('#wvSeg').onclick=e=>{const b=e.target.closest('[data-wv]');if(!b)return;wView=b.dataset.wv;rWorkout();window.scrollTo(0,0)}}
+const exCards=ids=>`<div class="exlist">${ids.map(id=>`<button type="button" class="ex" data-ex="${id}">${figure(id)}<b>${EX[id].n}</b><span>${CATS[EX[id].cat]||''}・${stars(EX[id].lv)}</span></button>`).join('')}</div>`;
 function rWorkout(){
+  if(wView==='lib')return rLib();
+  if(wView==='custom')return rCustom();
   const d=viewDay,c=curDay(),rec=RECOVERY.includes(d),wk=weekOf(d),p=PROG[wk];
   const segs=buildSession(d,S.dur),sm=sessionSummary(segs);
   const done=S.done[d];
-  const exCards=ids=>`<div class="exlist">${ids.map(id=>`<button type="button" class="ex" data-ex="${id}">${figure(id)}<b>${EX[id].n}</b><span>點我看教學</span></button>`).join('')}</div>`;
-  let h=`<section class="card hero"><div class="m">${catSVG({wave:!!done,mood:done?'happy':''})}</div><div>
+  let h=viewTabs()+`<section class="card hero"><div class="m">${catSVG({wave:!!done,mood:done?'happy':''})}</div><div>
     <div class="big">Day ${d}<span style="font-size:18px;color:var(--mute)"> / 28</span></div>
     <p>${md(dayDate(d))}（${WD[parseD(dayDate(d)).getDay()]}）・第 ${wk} 週 ${p.t}${rec?'':`・${abOf(d)} 課表`}</p>
     <div class="row" style="margin-top:4px">${rec?'<span class="tag g">🌿 恢復日</span>':''}${d===1||d===28?'<span class="tag y">⭐ 體能測試日</span>':''}${done?`<span class="tag p">🐾 已完成 ${done.dur} 分鐘</span>`:d===c?'<span class="tag">今天</span>':''}</div>
@@ -492,16 +617,15 @@ function rWorkout(){
   if(sm.work.length){const rounds=Math.max(1,Math.round(sm.work.filter(s=>s.ex!=='slowjog'||listOf(d).includes('slowjog')).length/(S.dur===5?3:listOf(d).length)));
     h+=`<section class="card"><h2>💜 主課表</h2><p class="note" style="margin-top:-4px">每個動作 ${S.dur===5?40:p.w} 秒，休息 ${S.dur===5?10:p.r} 秒，約 ${rounds} 輪</p>${exCards(sm.uniq)}</section>`}
   if(sm.cool.length){h+=`<section class="card"><h2>🌙 收操伸展</h2>${exCards([...new Set(sm.cool.map(s=>s.ex))])}</section>`}
-  h+=`<section class="card"><details><summary>📖 全部動作教學（${Object.keys(EX).length} 個）</summary><div style="margin-top:10px">${exCards(Object.keys(EX))}</div></details></section>`;
-  $('#main').innerHTML=h;
+  $('#main').innerHTML=h;bindViewTabs();
   $('#prevD').onclick=()=>{viewDay=Math.max(1,viewDay-1);rWorkout()};
   $('#nextD').onclick=()=>{viewDay=Math.min(28,viewDay+1);rWorkout()};
   $('#durSeg').onclick=e=>{const b=e.target.closest('[data-dur]');if(!b)return;S.dur=+b.dataset.dur;save();rWorkout()};
-  $('#startBtn').onclick=startSession;
+  $('#startBtn').onclick=()=>startRun(buildSession(viewDay,S.dur),{type:'day',day:viewDay,dur:S.dur});
   $('#wQuick').onclick=()=>{addWater(1);rWorkout()};
   $('#main').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>showEx(b.dataset.ex));
   const tf=$('#testForm');if(tf)tf.onsubmit=e=>{e.preventDefault();const k='d'+d;S.tests[k]={sq:+$('#tSq').value||0,pu:+$('#tPu').value||0,pl:+$('#tPl').value||0,t:Date.now()};
-    if(!S.awarded['test'+d]){S.awarded['test'+d]=1;addPoints(20,`完成 Day ${d} 體能測試`)}save();rWorkout()};
+    if(!S.awarded[kp('test'+d)]){S.awarded[kp('test'+d)]=1;addPoints(20,`完成 Day ${d} 體能測試`)}save();rWorkout()};
 }
 function testCard(d){
   const t=S.tests['d'+d]||{};
@@ -521,15 +645,74 @@ function showEx(id){
   <div class="row" style="margin-top:14px"><a class="btn soft" style="flex:1;text-align:center;text-decoration:none;line-height:24px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' 教學')}" target="_blank" rel="noopener">▶ 看 YouTube 影片</a><button type="button" class="btn" style="flex:1" data-close>知道了</button></div>`);
 }
 
+/* ================= 動作圖鑑 ================= */
+function rLib(){
+  const ids=Object.keys(EX).filter(id=>libCat==='all'||EX[id].cat===libCat).sort((a,b)=>(EX[a].lv||1)-(EX[b].lv||1));
+  $('#main').innerHTML=viewTabs()+`<section class="card"><h2>📖 動作圖鑑 <span class="note">${Object.keys(EX).length} 個動作</span></h2>
+   <div class="chips" id="catChips"><button type="button" class="chip ${libCat==='all'?'on':''}" data-c="all">全部</button>${Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${libCat===k?'on':''}" data-c="${k}">${v}</button>`).join('')}</div>
+   <p class="note">由簡單排到難，點動作可以看教學和影片。⭐ 越多越難。</p>${exCards(ids)}</section>`;
+  bindViewTabs();
+  $('#catChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;libCat=b.dataset.c;rLib()};
+  $('#main').querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>showEx(b.dataset.ex));
+}
+
+/* ================= 自由組合 ================= */
+const cTotal=c=>Math.max(0,c.rounds*c.ex.length*(c.w+c.r)-c.r);
+function customSegs(c){const out=[];const n=c.ex.length*c.rounds;let k=0;
+  for(let r=0;r<c.rounds;r++)for(const id of c.ex){k++;out.push({ex:id,sec:c.w,kind:'work'});if(k<n&&c.r>0)out.push({ex:null,sec:c.r,kind:'rest',next:c.ex[k%c.ex.length]})}
+  return out}
+function rCustom(){
+  const list=S.custom.map(c=>{const m=Math.round(cTotal(c)/60);return `<div class="rwc" style="gap:8px"><div class="between"><b style="font-size:16px">${esc(c.name)}</b><button type="button" class="del" data-cedit="${c.id}" aria-label="編輯">✎</button></div>
+    <span class="note">${c.ex.length} 個動作・${c.rounds} 輪・約 ${m} 分鐘</span>
+    <div class="chips">${c.ex.slice(0,5).map(id=>`<span class="tag">${EX[id]?EX[id].n:''}</span>`).join('')}${c.ex.length>5?`<span class="tag">+${c.ex.length-5}</span>`:''}</div>
+    <button type="button" class="btn" data-cstart="${c.id}" ${c.ex.length?'':'disabled'}>▶ 開始</button></div>`}).join('');
+  $('#main').innerHTML=viewTabs()+`<section class="card"><div class="between"><h2 style="margin:0">🧩 我的課表</h2><button type="button" class="btn sm" id="cNew">＋ 新增</button></div>
+   <p class="note">自己挑動作排課表。做滿 5 分鐘也算今天打卡；5–9 分 +5、10–29 分 +10、30 分以上 +30（同一套課表一天算一次）。</p>
+   <div style="display:grid;gap:10px">${list||'<p class="note">還沒有課表，按「＋ 新增」開始排吧！</p>'}</div></section>`;
+  bindViewTabs();
+  $('#cNew').onclick=()=>customModal();
+  $('#main').querySelectorAll('[data-cedit]').forEach(b=>b.onclick=()=>customModal(S.custom.find(c=>c.id===b.dataset.cedit)));
+  $('#main').querySelectorAll('[data-cstart]').forEach(b=>b.onclick=()=>{const c=S.custom.find(x=>x.id===b.dataset.cstart);if(c&&c.ex.length)startRun(customSegs(c),{type:'custom',id:c.id,name:c.name})});
+}
+function customModal(orig){
+  const isNew=!orig;const c=orig?{...orig,ex:[...orig.ex]}:{id:'c'+uid(),name:'',ex:[],w:40,r:20,rounds:2};let cat='all';
+  openModal(`<h2>${isNew?'新增':'編輯'}我的課表</h2>
+   <label class="f" for="cName">課表名稱</label><input type="text" id="cName" value="${esc(c.name)}" placeholder="例如：早上快速 10 分">
+   <div class="grid3"><div><label class="f" for="cW">做幾秒</label><input type="number" inputmode="numeric" id="cW" min="10" value="${c.w}"></div><div><label class="f" for="cR">休息幾秒</label><input type="number" inputmode="numeric" id="cR" min="0" value="${c.r}"></div><div><label class="f" for="cRo">做幾輪</label><input type="number" inputmode="numeric" id="cRo" min="1" value="${c.rounds}"></div></div>
+   <p style="margin:10px 0 4px;font-weight:700;color:var(--deep)" id="cTot"></p>
+   <h3 style="margin:8px 0 4px">已選動作</h3><ul class="list" id="cSel"></ul>
+   <h3 style="margin:12px 0 6px">挑動作（點一下加入／移除）</h3>
+   <div class="chips" id="cCats" style="margin-bottom:8px"></div><div class="chips" id="cPick" style="max-height:220px;overflow:auto"></div>
+   <div class="row" style="margin-top:14px">${isNew?'':'<button type="button" class="btn pk" id="cDel">刪除</button>'}<button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn" style="flex:1" id="cOk">儲存</button></div>`);
+  const num=(id,min)=>Math.max(min,parseInt($('#'+id).value)||0);
+  const tot=()=>{c.w=num('cW',10);c.r=num('cR',0);c.rounds=num('cRo',1);$('#cTot').textContent=`共 ${c.ex.length} 個動作・總時間約 ${fmtDur(cTotal(c))}`};
+  const drawSel=()=>{$('#cSel').innerHTML=c.ex.length?c.ex.map((id,i)=>`<li><span style="width:22px;color:var(--mute)">${i+1}</span><div class="g">${EX[id].n} <small>${CATS[EX[id].cat]||''}・${stars(EX[id].lv)}</small></div><button type="button" class="del" data-up="${i}" aria-label="往上">↑</button><button type="button" class="del" data-rm="${i}" aria-label="移除">✕</button></li>`).join(''):'<li class="note">還沒選動作</li>';
+    $('#cSel').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;if(i>0){[c.ex[i-1],c.ex[i]]=[c.ex[i],c.ex[i-1]];drawSel()}});
+    $('#cSel').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{c.ex.splice(+b.dataset.rm,1);drawSel();drawPick()});tot()};
+  const drawCats=()=>{$('#cCats').innerHTML=`<button type="button" class="chip ${cat==='all'?'on':''}" data-c="all">全部</button>`+Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${cat===k?'on':''}" data-c="${k}">${v}</button>`).join('')};
+  const drawPick=()=>{$('#cPick').innerHTML=Object.keys(EX).filter(id=>cat==='all'||EX[id].cat===cat).map(id=>`<button type="button" class="chip ${c.ex.includes(id)?'on':''}" data-p="${id}">${EX[id].e||''} ${EX[id].n}</button>`).join('')};
+  $('#cCats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;drawCats();drawPick()};
+  $('#cPick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p,i=c.ex.indexOf(id);if(i>=0)c.ex.splice(i,1);else c.ex.push(id);drawSel();drawPick()};
+  ['cW','cR','cRo'].forEach(id=>$('#'+id).oninput=tot);
+  drawCats();drawPick();drawSel();
+  $('#cOk').onclick=()=>{tot();c.name=$('#cName').value.trim()||'我的課表';if(!c.ex.length){toast('至少選一個動作');return}
+    if(isNew)S.custom.push(c);else{const i=S.custom.findIndex(x=>x.id===c.id);S.custom[i]=c}save();closeModal();toast('🧩 課表存好了');rCustom()};
+  const del=$('#cDel');if(del)del.onclick=()=>{S.custom=S.custom.filter(x=>x.id!==c.id);save();closeModal();rCustom()};
+}
+
 /* ================= 計時器（運動中） ================= */
 let R=null,AC=null,WL=null;
-function beep(f=880,len=.15){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.3,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+len);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+len+.02)}catch(e){}}
+function beep(f=880,len=.15,vol=.3){try{if(!AC)return;const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(vol,AC.currentTime+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+len);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+len+.02)}catch(e){}}
 function speak(txt){try{if(!S.voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-TW';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 async function wake(on){try{if(on&&navigator.wakeLock)WL=await navigator.wakeLock.request('screen');else if(WL){await WL.release();WL=null}}catch(e){}}
-function startSession(){
+let MT=null,mBeat=0;
+function stopMetro(){if(MT){clearInterval(MT);MT=null}}
+function startMetro(){stopMetro();mBeat=0;MT=setInterval(()=>{if(!R||R.paused)return;mBeat++;beep(mBeat%2?1500:1200,.035,.18);const d=$('#mDot');if(d){d.classList.add('on');setTimeout(()=>d.classList.remove('on'),90)}},60000/S.metro.bpm)}
+function syncMetro(){const s=R&&R.segs&&R.segs[R.i];if(s&&s.ex==='slowjog'&&s.kind!=='rest'&&S.metro.on)startMetro();else stopMetro()}
+function startRun(segs,meta){
+  if(!segs.length)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume()}catch(e){}
-  const segs=buildSession(viewDay,S.dur);
-  R={segs,i:0,left:segs[0].sec,paused:false,day:viewDay,dur:S.dur,total:segs.reduce((a,s)=>a+s.sec,0),last:Date.now()};
+  R={segs,i:0,left:segs[0].sec,paused:false,meta,total:segs.reduce((a,s)=>a+s.sec,0),last:Date.now()};
   $('#runner').classList.add('open');document.body.style.overflow='hidden';wake(true);
   renderRunner();announce();R.timer=setInterval(rtick,250);
 }
@@ -558,41 +741,70 @@ function renderRunner(){
    ${!rest&&EX[id]?`<p style="margin:4px 0;font-size:15px">💡 ${EX[id].steps[EX[id].steps.length>2?2:0]}</p>`:''}
    <p class="note">接下來：${nx?(nx.kind==='rest'?'休息':EX[nx.ex].n):'完成！🎉'}</p>
    <div class="ctl"><button type="button" class="btn soft" id="rStop">結束</button><button type="button" class="btn" id="rPause">${R.paused?'▶ 繼續':'❚❚ 暫停'}</button><button type="button" class="btn soft" id="rSkip">跳過 ›</button></div>
-   <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="chip ${S.voice?'on':''}" id="rVoice">🔈 語音提示</button></div></div>`;
+   <div class="row" style="justify-content:center;margin-top:10px"><button type="button" class="chip ${S.voice?'on':''}" id="rVoice">🔈 語音提示</button>${s.ex==='slowjog'&&!rest?`<button type="button" class="chip ${S.metro.on?'on':''}" id="rMetro">🥁 節拍器</button><span id="mDot" class="mdot"></span>`:''}</div>
+   ${s.ex==='slowjog'&&!rest&&S.metro.on?`<div class="row" style="justify-content:center;margin-top:8px">${[160,170,180].map(b=>`<button type="button" class="chip ${S.metro.bpm===b?'on':''}" data-bpm="${b}">${b}</button>`).join('')}<span class="note">步／分鐘</span></div>`:''}</div>`;
   $('#rPause').onclick=()=>{R.paused=!R.paused;renderRunner()};
   $('#rSkip').onclick=()=>{R.left=0.01};
   $('#rVoice').onclick=()=>{S.voice=!S.voice;save();renderRunner()};
+  const rm=$('#rMetro');if(rm)rm.onclick=()=>{S.metro.on=!S.metro.on;save();renderRunner()};
+  $('#runner').querySelectorAll('[data-bpm]').forEach(b=>b.onclick=()=>{S.metro.bpm=+b.dataset.bpm;save();renderRunner()});
+  syncMetro();
   $('#rStop').onclick=()=>{R.paused=true;askConfirm('要結束這次運動嗎？','還沒做完的話，今天不會打卡喔。','結束',()=>closeRunner(),()=>{R.paused=false;renderRunner()})};
   updRunner();
 }
 function updRunner(){const cd=$('#rCd');if(!cd)return;cd.textContent=Math.max(0,Math.ceil(R.left));const e=elapsed();$('#rBar').style.width=(e/R.total*100).toFixed(1)+'%';$('#rTot').textContent=`已運動 ${fmtDur(e)}／共 ${fmtDur(R.total)}`}
-function closeRunner(){if(R)clearInterval(R.timer);R=null;wake(false);try{speechSynthesis.cancel()}catch(e){}$('#runner').classList.remove('open');$('#runner').innerHTML='';document.body.style.overflow='';render()}
+function closeRunner(){stopMetro();if(R)clearInterval(R.timer);R=null;wake(false);try{speechSynthesis.cancel()}catch(e){}$('#runner').classList.remove('open');$('#runner').innerHTML='';document.body.style.overflow='';render()}
 function finishSession(){
-  clearInterval(R.timer);const {day,dur}=R;wake(false);
+  clearInterval(R.timer);stopMetro();wake(false);
+  if(R.meta.type==='custom')return finishCustom();
+  const {day,dur}=R.meta;
   const prev=S.done[day];if(!prev||prev.dur<dur)S.done[day]={dur,t:Date.now()};
   S.sessions.unshift({t:Date.now(),day,dur});S.sessions=S.sessions.slice(0,500);
-  let got=0;const k=`w${day}_${dur}`;
+  let got=0;const k=kp(`w${day}_${dur}`);
   if(!S.awarded[k]){S.awarded[k]=1;got+=DUR_PTS[dur];addPoints(DUR_PTS[dur],`完成 Day ${day}・${dur} 分鐘`)}
   const st=streakFrom(day);
-  if(st>0&&st%7===0&&!S.awarded['s'+day]){S.awarded['s'+day]=1;got+=50;addPoints(50,`連續 ${st} 天！`)}
-  if(Object.keys(S.done).length>=28&&!S.awarded.all){S.awarded.all=1;got+=200;addPoints(200,'28 天挑戰完成！')}
+  if(st>0&&st%7===0&&!S.awarded[kp('s'+day)]){S.awarded[kp('s'+day)]=1;got+=50;addPoints(50,`連續 ${st} 天！`)}
+  if(Object.keys(S.done).length>=28&&!S.awarded[kp('all')]){S.awarded[kp('all')]=1;got+=200;addPoints(200,'28 天挑戰完成！')}
   save();speak('完成了，你好棒！');beep(880,.15);setTimeout(()=>beep(1175,.3),180);
   $('#runner').innerHTML=`<div class="rbox" style="padding-top:20px"><div style="max-width:320px;margin:0 auto">${hugSVG()}</div>
    <div class="nm">Day ${day} 完成！🐾</div><p>粄圓跟你擊掌，小妞在旁邊灑小愛心！</p>
    <div class="card" style="margin:14px 0"><div class="grid3"><div class="stat"><b>${dur}</b><span>分鐘</span></div><div class="stat"><b>+${got}</b><span>本次積分</span></div><div class="stat"><b>${st}</b><span>連續天數</span></div></div></div>
    ${got===0?'<p class="note">這一天的這個時間長度已經拿過積分囉，多動就是賺到！</p>':''}
    <button type="button" class="btn full" id="rDone">回到首頁</button></div>`;
-  $('#rDone').onclick=closeRunner;R={timer:null};
+  $('#rDone').onclick=closeRunner;R={timer:null};cloudSoon();
+}
+
+function finishCustom(){
+  const m=R.meta,mins=Math.round(R.total/60),pts=mins>=30?30:mins>=10?10:mins>=5?5:0;let got=0;
+  S.sessions.unshift({t:Date.now(),day:0,dur:mins,custom:m.name});S.sessions=S.sessions.slice(0,500);
+  const k=`c_${todayStr()}_${m.id}`;if(pts&&!S.awarded[k]){S.awarded[k]=1;got+=pts;addPoints(pts,`完成 ${m.name}`)}
+  const c=curDay();let st=0;
+  if(mins>=5&&c>=1&&c<=28){if(!S.done[c])S.done[c]={dur:mins,t:Date.now(),custom:true};st=streakFrom(c);
+    if(st>0&&st%7===0&&!S.awarded[kp('s'+c)]){S.awarded[kp('s'+c)]=1;got+=50;addPoints(50,`連續 ${st} 天！`)}
+    if(Object.keys(S.done).length>=28&&!S.awarded[kp('all')]){S.awarded[kp('all')]=1;got+=200;addPoints(200,'28 天挑戰完成！')}}
+  save();speak('完成了，你好棒！');beep(880,.15);setTimeout(()=>beep(1175,.3),180);
+  $('#runner').innerHTML=`<div class="rbox" style="padding-top:20px"><div style="max-width:320px;margin:0 auto">${hugSVG()}</div>
+   <div class="nm">${esc(m.name)} 完成！🐾</div><p>粄圓跟你擊掌，小妞在旁邊灑小愛心！</p>
+   <div class="card" style="margin:14px 0"><div class="grid3"><div class="stat"><b>${mins}</b><span>分鐘</span></div><div class="stat"><b>+${got}</b><span>本次積分</span></div><div class="stat"><b>${st||currentStreak()}</b><span>連續天數</span></div></div></div>
+   ${got===0?`<p class="note">${pts?'這套課表今天已經拿過積分囉，多動就是賺到！':'做滿 5 分鐘才會加分和打卡喔'}</p>`:''}
+   <button type="button" class="btn full" id="rDone">回到首頁</button></div>`;
+  $('#rDone').onclick=closeRunner;R={timer:null};cloudSoon();
 }
 
 /* ================= 日曆頁 ================= */
+function roundsCard(){
+  if(!S.rounds.length)return '';
+  const t=(r,k)=>r.tests&&r.tests[k];
+  return `<section class="card"><h2>🏆 歷屆紀錄</h2><ul class="list">${S.rounds.map(r=>{const n=Object.keys(r.done||{}).length,a=t(r,'d1'),b=t(r,'d28');
+    return `<li><span style="font-size:24px">${n>=28?'🏆':n>=20?'🥈':'🐾'}</span><div class="g"><b>第 ${r.round} 輪</b>・完成 ${n} / 28 天<small>${md(r.start)} – ${md(r.end)}${a||b?`・深蹲 ${a?.sq??'—'}→${b?.sq??'—'}、伏地挺身 ${a?.pu??'—'}→${b?.pu??'—'}、平板 ${a?.pl??'—'}→${b?.pl??'—'} 秒`:''}</small></div></li>`}).join('')}</ul></section>`;
+}
 function rCal(){
   const c=curDay(),n=Object.keys(S.done).length,st=currentStreak();
   let cells='';for(let d=1;d<=28;d++){const dt=dayDate(d),done=S.done[d];
     cells+=`<button type="button" class="cell ${done?'done':''} ${d===c?'today':''} ${RECOVERY.includes(d)?'rec':''}" data-day="${d}"><b>${d}</b>${done?pawSVG('#6F6283'):RECOVERY.includes(d)?'🌿':(d===1||d===28)?'⭐':md(dt)}</button>`}
   const t1=S.tests.d1,t28=S.tests.d28;
   const diff=(a,b,u)=>{if(a==null||b==null)return '—';const x=b-a;return `<b style="color:${x>=0?'#5d6b57':'#9a6a66'}">${x>=0?'+':''}${x}${u}</b>`};
-  $('#main').innerHTML=`<section class="card hero"><div class="m">${dogSVG({mood:n?'happy':''})}</div><div><div class="big">${n}<span style="font-size:18px;color:var(--mute)"> / 28 天</span></div><p>連續 ${st} 天 🔥・${n>=28?'挑戰完成！你超棒！':`還差 ${28-n} 天`}</p><div class="bar" style="margin-top:8px"><i style="width:${n/28*100}%"></i></div></div></section>
+  $('#main').innerHTML=`<section class="card hero"><div class="m">${dogSVG({mood:n?'happy':''})}</div><div><div class="note" style="color:var(--deep);font-weight:700">第 ${S.round} 輪</div><div class="big">${n}<span style="font-size:18px;color:var(--mute)"> / 28 天</span></div><p>連續 ${st} 天 🔥・${n>=28?'挑戰完成！你超棒！':`還差 ${28-n} 天`}</p><div class="bar" style="margin-top:8px"><i style="width:${n/28*100}%"></i></div></div></section>
   <section class="card"><h2>🐾 打卡日曆</h2><div class="cal">${cells}</div><p class="note" style="margin-top:10px">點日期可以看那天的課表，或補做。🌿 恢復日・⭐ 體能測試日・紫框是今天</p></section>
   ${bodyCard()}
   ${weekCard()}
@@ -601,12 +813,13 @@ function rCal(){
    <tr><td>伏地挺身</td><td>${t1?.pu??'—'}</td><td>${t28?.pu??'—'}</td><td>${diff(t1?.pu,t28?.pu,'')}</td></tr>
    <tr><td>平板支撐</td><td>${t1?.pl!=null?t1.pl+'秒':'—'}</td><td>${t28?.pl!=null?t28.pl+'秒':'—'}</td><td>${diff(t1?.pl,t28?.pl,'秒')}</td></tr></table>`:'<p class="note">在 Day 1 的運動頁填入測試結果，這裡就會出現比較表。</p>'}</section>
   <section class="card"><h2>⚙️ 挑戰設定</h2><label class="f" for="startIn">挑戰開始日</label><input type="date" id="startIn" value="${S.start}">
-   <div class="row" style="margin-top:12px"><button type="button" class="btn soft" id="restart" style="flex:1">🔄 重新開始新的 28 天</button></div>
-   <p class="note">重新開始會清除打卡和測試紀錄，積分、斷食和飲食紀錄都會保留。</p></section>`;
+   <div class="row" style="margin-top:12px"><button type="button" class="btn soft" id="restart" style="flex:1">⏭ 提早開始下一輪</button></div>
+   <p class="note">28 天結束後會自動進入下一輪。這一輪的打卡和測試會存到「歷屆紀錄」，不會消失。</p></section>
+  ${roundsCard()}`;
   $('#main').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{viewDay=+b.dataset.day;go('workout')});
   bindBody();bindWeek();
   $('#startIn').onchange=e=>{if(e.target.value){S.start=e.target.value;save();viewDay=Math.min(Math.max(curDay(),1),28);rCal();renderHeader()}};
-  $('#restart').onclick=()=>askConfirm('重新開始 28 天挑戰？','從今天開始重新算 Day 1。','重新開始',()=>{S.start=todayStr();S.done={};S.tests={};Object.keys(S.awarded).forEach(k=>{if(/^(w|s|test)\d|^all$/.test(k))delete S.awarded[k]});save();viewDay=1;toast('新的 28 天開始囉！加油 💜');rCal();renderHeader()});
+  $('#restart').onclick=()=>askConfirm(`提早開始第 ${S.round+1} 輪？`,'從今天開始算新的 Day 1，這一輪的紀錄會保存在歷屆紀錄裡。','開始下一輪',()=>{archiveRound(addDays(todayStr(),-1));S.start=todayStr();save();viewDay=1;toast(`第 ${S.round} 輪開始囉！加油 💜`);rCal();renderHeader()});
 }
 
 /* ================= 喝水 ================= */
@@ -783,7 +996,7 @@ function rFast(){
   let ring;
   if(act){ring=`<div class="ring" id="ringBox"></div>`}
   else ring=`<div class="ring"><div style="max-width:220px;margin:0 auto">${dogSVG({mood:'eat'})}</div></div><p style="text-align:center;margin:6px 0 0;font-weight:700;color:var(--deep)">${inWindow(Date.now())?'現在是進食時間，小妞陪你好好吃飯 🍚':'按下開始，小妞就出發散步囉'}</p><p class="note" style="text-align:center;margin:2px 0 0">進食窗口 ${F.win} – ${winEndStr()}</p>`;
-  const hist=F.hist.slice(0,12).map(x=>`<li><span style="font-size:22px">${x.ok?'💜':'🤍'}</span><div class="g"><b>${x.h.toFixed(1)} 小時</b>${x.ok?' <span class="tag g">成功</span>':''}<small>${md(dstr(new Date(x.s)))} ${hm(x.s)} → ${md(dstr(new Date(x.e)))} ${hm(x.e)}・目標 ${x.target} 小時</small></div><button type="button" class="del" data-delf="${x.id}" aria-label="刪除">✕</button></li>`).join('');
+  const hist=F.hist.slice(0,12).map(x=>`<li><span style="font-size:22px">${x.ok?'💜':'🤍'}</span><div class="g"><b>${x.h.toFixed(1)} 小時</b>${x.ok?' <span class="tag g">成功</span>':''}<small>${md(dstr(new Date(x.s)))} ${hm(x.s)} → ${md(dstr(new Date(x.e)))} ${hm(x.e)}・目標 ${x.target} 小時</small></div><button type="button" class="del" data-editf="${x.id}" aria-label="編輯">✎</button><button type="button" class="del" data-delf="${x.id}" aria-label="刪除">✕</button></li>`).join('');
   $('#main').innerHTML=`<section class="card"><div class="between"><h2 style="margin:0">⏳ 小妞陪你斷食中</h2><span class="tag y">${F.plan}</span></div>
    <div style="margin-top:10px">${ring}</div>
    <div style="margin-top:14px">${act?`<button type="button" class="btn full pk" id="endF">結束斷食，開始吃飯</button><button type="button" class="btn soft" style="width:100%;margin-top:8px" id="adjF">調整開始時間</button>`:`<button type="button" class="btn full" id="startF">開始斷食 🐾</button>`}</div></section>
@@ -794,14 +1007,16 @@ function rFast(){
   <section class="card"><h2>📊 斷食統計</h2><div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
    <div class="stat"><b>${st.week}</b><span>本週成功</span></div><div class="stat"><b>${st.month}</b><span>本月成功</span></div><div class="stat"><b>${st.avg.toFixed(1)}</b><span>平均時數</span></div><div class="stat"><b>${st.st}</b><span>連續天數</span></div></div>
    <h3>最近 7 天（小時）</h3>${barChart(st.vals,st.days,{line:tg,unit:'h'})}</section>
-  <section class="card"><h2>🗒 紀錄</h2>${hist?`<ul class="list">${hist}</ul>`:'<p class="note">還沒有紀錄，第一次斷食就從今天開始吧！</p>'}</section>`;
+  <section class="card"><div class="between"><h2 style="margin:0">🗒 紀錄</h2><button type="button" class="btn sm" id="addF">＋ 補登一筆</button></div>${hist?`<ul class="list">${hist}</ul>`:'<p class="note">還沒有紀錄，第一次斷食就從今天開始吧！</p>'}</section>`;
   if(act)updFast();
-  const sf=$('#startF');if(sf)sf.onclick=()=>{F.active=Date.now();F.notified=false;save();toast('小妞出發囉！🐾');rFast()};
+  const sf=$('#startF');if(sf)sf.onclick=()=>{F.active=Date.now();F.notified=false;save();toast('小妞出發囉！🐾');cloudSoon();rFast()};
   const ef=$('#endF');if(ef)ef.onclick=endFast;
   const af=$('#adjF');if(af)af.onclick=adjFast;
   bindWater();
   $('#planSeg').onclick=e=>{const b=e.target.closest('[data-plan]');if(!b)return;F.plan=b.dataset.plan;save();rFast()};
   $('#winIn').onchange=e=>{if(e.target.value){F.win=e.target.value;save();rFast()}};
+  $('#addF').onclick=()=>fastModal();
+  $('#main').querySelectorAll('[data-editf]').forEach(b=>b.onclick=()=>fastModal(F.hist.find(x=>x.id===b.dataset.editf)));
   $('#main').querySelectorAll('[data-delf]').forEach(b=>b.onclick=()=>askConfirm('刪除這筆斷食紀錄？','已經拿到的積分不會收回。','刪除',()=>{F.hist=F.hist.filter(x=>x.id!==b.dataset.delf);save();rFast()}));
 }
 function updFast(){
@@ -812,16 +1027,37 @@ function updFast(){
   $('#fT').textContent=fmtDur(sec);$('#fL').textContent=done?`超過目標 ${fmtDur(-left)}`:`還剩 ${fmtDur(left)}`;
   if(done&&!S.fast.notified){S.fast.notified=true;save();speak('恭喜，斷食達標了！小妞和粄圓抱抱');toast('🎉 達標了！記得按「結束斷食」領積分');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 }
+const dtv=ts=>{const d=new Date(ts);return `${dstr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+function saveFastRec(rec){const tg=rec.target||target();rec.h=+((rec.e-rec.s)/3600000).toFixed(2);rec.ok=rec.h>=tg;
+  const i=S.fast.hist.findIndex(x=>x.id===rec.id);if(i>=0)S.fast.hist[i]=rec;else S.fast.hist.push(rec);S.fast.hist.sort((a,b)=>b.e-a.e);
+  const paid=rec.paid??false;if(rec.ok&&!paid){rec.paid=true;save();addPoints(10,`${S.fast.plan} 斷食成功`)}else save()}
+function fastModal(rec){
+  const isNew=!rec;const tg=rec?rec.target:target();const s0=rec?rec.s:Date.now()-tg*3600000,e0=rec?rec.e:Date.now();
+  openModal(`<h2>${isNew?'補登斷食紀錄':'編輯斷食紀錄'}</h2><p class="note">填最後一口的時間，和下一餐開始吃的時間。</p>
+   <label class="f" for="fS">開始（最後一口）</label><input type="datetime-local" id="fS" value="${dtv(s0)}">
+   <label class="f" for="fE">結束（開始吃）</label><input type="datetime-local" id="fE" value="${dtv(e0)}">
+   <p id="fH" style="font-weight:700;color:var(--deep);margin:10px 0 0"></p>
+   <div class="row" style="margin-top:14px"><button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn" style="flex:1" id="fOk">儲存</button></div>`);
+  const calc=()=>{const s=new Date($('#fS').value).getTime(),e=new Date($('#fE').value).getTime();const h=(e-s)/3600000;$('#fH').textContent=s&&e&&h>0?`共 ${h.toFixed(1)} 小時${h>=tg?'・達標 💜':'・目標 '+tg+' 小時'}`:'時間不正確';return {s,e,h}};
+  $('#fS').oninput=calc;$('#fE').oninput=calc;calc();
+  $('#fOk').onclick=()=>{const {s,e,h}=calc();if(!s||!e||h<=0){toast('時間不正確');return}if(e>Date.now()+60000){toast('結束時間不能在未來');return}if(h>48){toast('超過 48 小時，請檢查一下時間');return}
+    const r=rec?{...rec,s,e,paid:rec.paid??rec.ok}:{id:uid(),s,e,target:tg,paid:false};closeModal();saveFastRec(r);cloudSoon();rFast()};
+}
 function endFast(){
-  const F=S.fast,tg=target(),h=(Date.now()-F.active)/3600000;
-  const fin=()=>{const ok=h>=tg;F.hist.unshift({id:uid(),s:F.active,e:Date.now(),h:+h.toFixed(2),target:tg,ok});F.active=null;F.notified=false;save();
-    if(ok)addPoints(10,`${F.plan} 斷食成功`);else toast('沒關係，下次再一起努力 🤍');rFast()};
-  if(h<tg)askConfirm('還沒達標喔','目前 '+h.toFixed(1)+' 小時，目標 '+tg+' 小時。確定要結束嗎？','結束',fin);else fin();
+  const F=S.fast,tg=target();
+  openModal(`<h2>結束斷食</h2><p class="note">開始吃的時間不是現在的話，可以改一下。</p>
+   <label class="f" for="eE">開始吃的時間</label><input type="datetime-local" id="eE" value="${dtv(Date.now())}">
+   <p id="eH" style="font-weight:700;color:var(--deep);margin:10px 0 0"></p>
+   <div class="row" style="margin-top:14px"><button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn pk" style="flex:1" id="eOk">結束斷食</button></div>`);
+  const calc=()=>{const e=new Date($('#eE').value).getTime(),h=(e-F.active)/3600000;$('#eH').textContent=e&&h>0?`共 ${h.toFixed(1)} 小時${h>=tg?'・達標 💜 +10 分':'・還沒達標（目標 '+tg+' 小時）'}`:'時間不正確';return {e,h}};
+  $('#eE').oninput=calc;calc();
+  $('#eOk').onclick=()=>{const {e,h}=calc();if(!e||h<=0||e>Date.now()+60000){toast('時間不正確');return}
+    const rec={id:uid(),s:F.active,e,target:tg,paid:false};F.active=null;F.notified=false;closeModal();saveFastRec(rec);if(!rec.ok)toast('沒關係，下次再一起努力 🤍');cloudSoon();rFast()};
 }
 function adjFast(){
   const d=new Date(S.fast.active);const v=`${dstr(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
   openModal(`<h2>調整開始時間</h2><p class="note">忘記按開始的話，可以改成實際最後一口的時間。</p><input type="datetime-local" id="adjIn" value="${v}"><div class="row" style="margin-top:14px"><button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn" style="flex:1" id="adjOk">儲存</button></div>`);
-  $('#adjOk').onclick=()=>{const t=new Date($('#adjIn').value).getTime();if(!t||t>Date.now()){toast('時間不正確');return}S.fast.active=t;S.fast.notified=false;save();closeModal();rFast()};
+  $('#adjOk').onclick=()=>{const t=new Date($('#adjIn').value).getTime();if(!t||t>Date.now()){toast('時間不正確');return}S.fast.active=t;S.fast.notified=false;save();closeModal();cloudSoon();rFast()};
 }
 
 /* ================= 飲食紀錄 ================= */
@@ -900,8 +1136,9 @@ function rShop(){
    <li><div class="g">168 斷食成功一次</div><b>+10</b></li>
    <li><div class="g">Day 1、Day 28 體能測試</div><b>+20</b></li></ul></section>
   <section class="card"><h2>🗒 積分紀錄</h2>${log?`<ul class="list">${log}</ul>`:'<p class="note">開始運動或斷食就會有積分囉！</p>'}</section>
+  ${cloudCard()}
   <section class="card"><h2>⚙️ 設定與備份</h2><div class="row"><button type="button" class="chip ${S.voice?'on':''}" id="vTog">🔈 運動語音提示：${S.voice?'開':'關'}</button></div>
-   <p class="note">資料存在這支手機的瀏覽器裡。換手機或清除瀏覽器資料前，請先備份。</p>
+   <p class="note">資料存在這支手機裡（Safari 和主畫面 App 是分開的，請固定用同一個）。「複製備份文字」不含照片，適合貼到 Keep。</p>
    <div class="grid2"><button type="button" class="btn soft" id="expB">⬇ 下載備份</button><button type="button" class="btn soft" id="copyB">📋 複製備份文字</button><button type="button" class="btn soft" id="impB">⬆ 從檔案匯入</button><button type="button" class="btn soft" id="pasteB">📝 貼上備份文字</button></div>
    <button type="button" class="btn pk" style="width:100%;margin-top:10px" id="resetAll">清除全部資料</button></section>`;
   $('#addRw').onclick=()=>rewardModal();
@@ -912,9 +1149,10 @@ function rShop(){
       if(r.type==='drink'||r.type==='sweet'){const t=Date.now();S.food.push({id:uid(),kind:'treat',cat:r.type==='drink'?'drink':'sweet',name:r.n,t,reward:true,out:!inWindow(t)})}
       save();toast(`🎉 兌換成功：${r.n}`);rShop()})});
   $('#vTog').onclick=()=>{S.voice=!S.voice;save();rShop()};
+  bindCloud();
   const dump=()=>JSON.stringify(S);
   $('#expB').onclick=()=>{try{const b=new Blob([dump()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`28天挑戰備份_${todayStr()}.json`;document.body.appendChild(a);a.click();a.remove();toast('已下載備份')}catch(e){toast('無法下載，請改用複製')}};
-  $('#copyB').onclick=async()=>{try{await navigator.clipboard.writeText(dump());toast('已複製，貼到記事本保存就好')}catch(e){openModal(`<h2>備份文字</h2><p class="note">長按全選後複製，存到記事本。</p><textarea readonly style="min-height:200px">${esc(dump())}</textarea><button type="button" class="btn" style="width:100%;margin-top:10px" data-close>關閉</button>`)}};
+  $('#copyB').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(lite()));toast('已複製，貼到記事本保存就好')}catch(e){openModal(`<h2>備份文字</h2><p class="note">長按全選後複製，存到記事本。</p><textarea readonly style="min-height:200px">${esc(JSON.stringify(lite()))}</textarea><button type="button" class="btn" style="width:100%;margin-top:10px" data-close>關閉</button>`)}};
   $('#impB').onclick=()=>$('#importFile').click();
   $('#pasteB').onclick=()=>{openModal(`<h2>貼上備份文字</h2><textarea id="pasteIn" style="min-height:200px" placeholder="把備份文字貼在這裡"></textarea><div class="row" style="margin-top:10px"><button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn" style="flex:1" id="pasteOk">匯入</button></div>`);$('#pasteOk').onclick=()=>importText($('#pasteIn').value)};
   $('#resetAll').onclick=()=>askConfirm('清除全部資料？','積分、打卡、斷食、飲食紀錄都會刪除，無法復原。建議先備份。','全部清除',()=>{S=defaults();save();viewDay=1;toast('已清除');render()});
@@ -933,6 +1171,39 @@ function rewardModal(r){
   const del=$('#rwDel');if(del)del.onclick=()=>{S.rewards=S.rewards.filter(x=>x.id!==r.id);save();closeModal();rShop()};
 }
 
+/* ================= 雲端備份（Apps Script） ================= */
+const lite=()=>{const o=JSON.parse(JSON.stringify(S));o.food=(o.food||[]).map(f=>({...f,photo:null}));return o};
+let cloudT=null,cloudBusy=false;
+function cloudSoon(){if(!S.cloud.url)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSync(true),2500)}
+async function cloudSync(quiet){
+  if(!S.cloud.url||!S.cloud.key){if(!quiet)toast('請先填好雲端網址和密碼');return false}
+  if(cloudBusy)return false;cloudBusy=true;
+  try{const r=await fetch(S.cloud.url,{method:'POST',body:JSON.stringify({key:S.cloud.key,action:'backup',state:lite()})});const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'失敗');S.cloud.last=Date.now();S.cloud.lastDay=todayStr();save();if(!quiet)toast('☁️ 備份完成');return true}
+  catch(e){if(!quiet)toast('備份失敗：'+(e.message||'請檢查網址和密碼'));return false}
+  finally{cloudBusy=false;if(tab==='shop'&&!$('#modal').classList.contains('open'))rShop()}
+}
+async function cloudRestore(){
+  if(!S.cloud.url||!S.cloud.key){toast('請先填好雲端網址和密碼');return}
+  try{const r=await fetch(`${S.cloud.url}?action=restore&key=${encodeURIComponent(S.cloud.key)}`);const j=await r.json();if(!j.ok)throw new Error(j.error||'失敗');
+    const st=j.state,when=st.cloud&&st.cloud.last?new Date(st.cloud.last):null;
+    askConfirm('從雲端還原？',`雲端備份時間：${when?md(dstr(when))+' '+hm(when):'不明'}。手機上現在的資料會被取代（照片會保留）。`,'還原',()=>{
+      const photos={};S.food.forEach(f=>{if(f.photo)photos[f.id]=f.photo});const keep={...S.cloud};
+      S=mergeState(st);S.cloud=keep;S.food.forEach(f=>{if(photos[f.id])f.photo=photos[f.id]});save();viewDay=Math.min(Math.max(curDay(),1),28);toast('已從雲端還原 ☁️');render()})}
+  catch(e){toast('還原失敗：'+(e.message||'請檢查網址和密碼'))}
+}
+function cloudCard(){const c=S.cloud;
+  return `<section class="card"><h2>☁️ 雲端備份＋LINE 提醒</h2>
+   <label class="f" for="cuUrl">Apps Script 網址</label><input type="text" id="cuUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+   <label class="f" for="cuKey">密碼（和 Apps Script 裡的 APP_KEY 一樣）</label><input type="text" id="cuKey" value="${esc(c.key)}" autocomplete="off">
+   <p class="note">${c.last?`上次備份：${md(dstr(new Date(c.last)))} ${hm(c.last)}`:'還沒有備份過'}・每天第一次打開、斷食開始／結束、運動完成時會自動備份。照片不會上傳。</p>
+   <div class="grid2"><button type="button" class="btn" id="cuSync">☁️ 立即備份</button><button type="button" class="btn soft" id="cuRest">⬇ 從雲端還原</button></div></section>`}
+function bindCloud(){
+  const sv=()=>{S.cloud.url=$('#cuUrl').value.trim();S.cloud.key=$('#cuKey').value.trim();save()};
+  $('#cuUrl').onchange=sv;$('#cuKey').onchange=sv;
+  $('#cuSync').onclick=()=>{sv();cloudSync(false)};$('#cuRest').onclick=()=>{sv();cloudRestore()};
+}
+
 /* ================= 對話框 ================= */
 function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open');$('#sheet').querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal())}
 function closeModal(){$('#modal').classList.remove('open');$('#sheet').innerHTML='';if(closeModal._cancel){const c=closeModal._cancel;closeModal._cancel=null;c()}}
@@ -947,7 +1218,8 @@ function askConfirm(title,msg,okTxt,onOk,onCancel){
 setInterval(()=>{if(tab==='fast'&&S.fast.active&&!$('#modal').classList.contains('open'))updFast()},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(R&&R.segs)rtick();else if(!R)render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==tab&&NAV.some(n=>n[0]===h)){tab=h;render()}});
-save();render();
+rollover();save();render();
+if(S.cloud.url&&S.cloud.lastDay!==todayStr())setTimeout(()=>cloudSync(true),1500);
 }
 </script>
 </body>
