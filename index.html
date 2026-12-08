@@ -45,6 +45,7 @@ nav button.on{color:var(--deep);background:var(--lav2);font-weight:700}
 .between{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--lav2);padding:5px;border-radius:16px}
 .seg button{border:0;background:none;border-radius:12px;padding:10px 4px;font-weight:700;color:var(--deep);min-height:44px}
+#wvSeg button{font-size:13px;padding:6px 2px;line-height:1.35}
 .seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .btn{border:0;border-radius:16px;padding:12px 18px;font-weight:700;min-height:48px;background:var(--purple);color:#fff;cursor:pointer}
 .btn.full{width:100%;font-size:18px;min-height:56px}
@@ -185,7 +186,7 @@ const PRESETS=[
   {id:'p_desk10',name:'🧍‍♀️ 久坐救星 10 分',ex:['catcow','wallangel','tspine','hipflexor','downdog','shoulder','birddog','superman','fold','sidebend'],w:45,r:15,rounds:1}
 ];
 const defaults=()=>({v:1,start:todayStr(),dur:30,voice:true,done:{},tests:{},points:0,plog:[],awarded:{},
-  fast:{plan:'16:8',win:'11:00',active:null,hist:[],notified:false},food:[],body:[],water:{goal:8,ml:250,log:{}},sessions:[],custom:PRESETS.map(c=>({...c,ex:[...c.ex]})),round:1,rounds:[],metro:{on:true,bpm:180},cloud:{url:'',key:'',last:0,lastDay:''},rewards:DEF_REWARDS.map(r=>({...r})),redeem:[]});
+  fast:{plan:'16:8',win:'11:00',active:null,hist:[],notified:false},food:[],body:[],water:{goal:8,ml:250,log:{}},sessions:[],custom:PRESETS.map(c=>({...c,ex:[...c.ex]})),round:1,rounds:[],extra:[],metro:{on:true,bpm:180},cloud:{url:'',key:'',last:0,lastDay:''},rewards:DEF_REWARDS.map(r=>({...r})),redeem:[]});
 let S=defaults();
 const mergeState=o=>{const d=defaults();if(!Array.isArray(o.custom))o.custom=d.custom;return {...d,...o,metro:{...d.metro,...(o.metro||{})},cloud:{...d.cloud,...(o.cloud||{})},fast:{...d.fast,...(o.fast||{})},water:{...d.water,...(o.water||{}),log:{...((o.water||{}).log||{})}}}};
 try{const raw=localStorage.getItem(KEY);if(raw)S=mergeState(JSON.parse(raw))}catch(e){}
@@ -593,12 +594,13 @@ function sessionSummary(segs){
   return {tot,warm,cool,work,uniq};
 }
 let wView='today',libCat='all';
-function viewTabs(){return `<div class="seg" id="wvSeg" style="margin-bottom:14px">${[['today','📅 今日課表'],['custom','🧩 自由組合'],['lib','📖 動作圖鑑']].map(([k,l])=>`<button type="button" data-wv="${k}" class="${wView===k?'on':''}">${l}</button>`).join('')}</div>`}
+function viewTabs(){return `<div class="seg" id="wvSeg" style="margin-bottom:14px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['today','📅<br>今日課表'],['custom','🧩<br>自由組合'],['extra','📝<br>其他運動'],['lib','📖<br>動作圖鑑']].map(([k,l])=>`<button type="button" data-wv="${k}" class="${wView===k?'on':''}">${l}</button>`).join('')}</div>`}
 function bindViewTabs(){$('#wvSeg').onclick=e=>{const b=e.target.closest('[data-wv]');if(!b)return;wView=b.dataset.wv;rWorkout();window.scrollTo(0,0)}}
 const exCards=ids=>`<div class="exlist">${ids.map(id=>`<button type="button" class="ex" data-ex="${id}">${figure(id)}<b>${EX[id].n}</b><span>${CATS[EX[id].cat]||''}・${stars(EX[id].lv)}</span></button>`).join('')}</div>`;
 function rWorkout(){
   if(wView==='lib')return rLib();
   if(wView==='custom')return rCustom();
+  if(wView==='extra')return rExtra();
   const d=viewDay,c=curDay(),rec=RECOVERY.includes(d),wk=weekOf(d),p=PROG[wk];
   const segs=buildSession(d,S.dur),sm=sessionSummary(segs);
   const done=S.done[d];
@@ -806,6 +808,7 @@ function rCal(){
   const diff=(a,b,u)=>{if(a==null||b==null)return '—';const x=b-a;return `<b style="color:${x>=0?'#5d6b57':'#9a6a66'}">${x>=0?'+':''}${x}${u}</b>`};
   $('#main').innerHTML=`<section class="card hero"><div class="m">${dogSVG({mood:n?'happy':''})}</div><div><div class="note" style="color:var(--deep);font-weight:700">第 ${S.round} 輪</div><div class="big">${n}<span style="font-size:18px;color:var(--mute)"> / 28 天</span></div><p>連續 ${st} 天 🔥・${n>=28?'挑戰完成！你超棒！':`還差 ${28-n} 天`}</p><div class="bar" style="margin-top:8px"><i style="width:${n/28*100}%"></i></div></div></section>
   <section class="card"><h2>🐾 打卡日曆</h2><div class="cal">${cells}</div><p class="note" style="margin-top:10px">點日期可以看那天的課表，或補做。🌿 恢復日・⭐ 體能測試日・紫框是今天</p></section>
+  ${monthCard()}
   ${bodyCard()}
   ${weekCard()}
   <section class="card"><h2>📈 第 1 天 vs 第 28 天</h2>${t1||t28?`<table class="cmp"><tr><td></td><td>Day 1</td><td>Day 28</td><td>進步</td></tr>
@@ -817,7 +820,7 @@ function rCal(){
    <p class="note">28 天結束後會自動進入下一輪。這一輪的打卡和測試會存到「歷屆紀錄」，不會消失。</p></section>
   ${roundsCard()}`;
   $('#main').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{viewDay=+b.dataset.day;go('workout')});
-  bindBody();bindWeek();
+  bindBody();bindWeek();bindMonth();
   $('#startIn').onchange=e=>{if(e.target.value){S.start=e.target.value;save();viewDay=Math.min(Math.max(curDay(),1),28);rCal();renderHeader()}};
   $('#restart').onclick=()=>askConfirm(`提早開始第 ${S.round+1} 輪？`,'從今天開始算新的 Day 1，這一輪的紀錄會保存在歷屆紀錄裡。','開始下一輪',()=>{archiveRound(addDays(todayStr(),-1));S.start=todayStr();save();viewDay=1;toast(`第 ${S.round} 輪開始囉！加油 💜`);rCal();renderHeader()});
 }
@@ -864,29 +867,125 @@ function lineChart(pts,{color='#8E7F9E',unit=''}={}){
   return s+'</svg>';
 }
 function bodyCard(){
-  const B=[...S.body].sort((a,b)=>a.d<b.d?-1:1),last=B[B.length-1],first=B[0];
-  const wPts=B.filter(x=>x.w).slice(-30).map(x=>({d:x.d,v:x.w})),aPts=B.filter(x=>x.waist).slice(-30).map(x=>({d:x.d,v:x.waist}));
-  const fw=B.find(x=>x.w),lw=[...B].reverse().find(x=>x.w),fa=B.find(x=>x.waist),la=[...B].reverse().find(x=>x.waist);
-  const ch=(a,b,u)=>{if(!a||!b||a===b)return '—';const x=+(b-a).toFixed(1);return `${x>0?'+':''}${x}${u}`};
+  const B=[...S.body].sort((a,b)=>a.d<b.d?-1:1);
+  const pts=k=>B.filter(x=>x[k]).slice(-30).map(x=>({d:x.d,v:x[k]}));
+  const first=k=>B.find(x=>x[k]),last=k=>[...B].reverse().find(x=>x[k]);
+  const ch=k=>{const a=first(k),b=last(k);if(!a||!b||a===b)return '—';const x=+(b[k]-a[k]).toFixed(1);return `${x>0?'+':''}${x}`};
   const today=S.body.find(x=>x.d===todayStr())||{};
-  return `<section class="card"><h2>⚖️ 體重・腰圍</h2>
-  <form id="bodyForm"><div class="grid3"><div><label class="f" for="bD">日期</label><input type="date" id="bD" value="${todayStr()}" max="${todayStr()}"></div>
+  const lw=last('w'),lf=last('fat');
+  return `<section class="card"><h2>⚖️ 體重・體脂・腰圍</h2>
+  <form id="bodyForm"><div class="grid2"><div><label class="f" for="bD">日期</label><input type="date" id="bD" value="${todayStr()}" max="${todayStr()}"></div>
    <div><label class="f" for="bW">體重 kg</label><input type="number" step="0.1" inputmode="decimal" id="bW" value="${today.w??''}"></div>
+   <div><label class="f" for="bF">體脂 %</label><input type="number" step="0.1" inputmode="decimal" id="bF" value="${today.fat??''}" placeholder="可不填"></div>
    <div><label class="f" for="bA">腰圍 cm</label><input type="number" step="0.1" inputmode="decimal" id="bA" value="${today.waist??''}" placeholder="可不填"></div></div>
    <button type="submit" class="btn y" style="width:100%;margin-top:10px">記錄</button></form>
-  ${B.length?`<div class="grid3" style="margin-top:12px"><div class="stat"><b>${lw?lw.w:'—'}</b><span>最新體重 kg</span></div><div class="stat"><b>${ch(fw&&fw.w,lw&&lw.w,'')}</b><span>體重變化 kg</span></div><div class="stat"><b>${ch(fa&&fa.waist,la&&la.waist,'')}</b><span>腰圍變化 cm</span></div></div>`:''}
-  ${wPts.length>=2?`<h3>體重（kg）</h3>${lineChart(wPts)}`:''}
-  ${aPts.length>=2?`<h3>腰圍（cm）</h3>${lineChart(aPts,{color:'#D8B4B0'})}`:''}
-  ${B.length?`<details style="margin-top:8px"><summary>最近紀錄</summary><ul class="list">${[...B].reverse().slice(0,10).map(x=>`<li><div class="g">${md(x.d)}（${WD[parseD(x.d).getDay()]}）<small>${x.w?x.w+' kg':''}${x.w&&x.waist?'・':''}${x.waist?'腰圍 '+x.waist+' cm':''}</small></div><button type="button" class="del" data-delb="${x.d}" aria-label="刪除">✕</button></li>`).join('')}</ul></details>`:'<p class="note">每週量一兩次就好，固定在早上起床、上完廁所後量，數字最準。</p>'}
+  ${B.length?`<div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px">
+   <div class="stat"><b>${lw?lw.w:'—'}</b><span>最新體重</span></div><div class="stat"><b>${ch('w')}</b><span>體重變化 kg</span></div>
+   <div class="stat"><b>${lf?lf.fat:'—'}</b><span>最新體脂 %</span></div><div class="stat"><b>${ch('fat')}</b><span>體脂變化 %</span></div></div>
+   ${last('waist')?`<p class="note" style="margin:6px 0 0">腰圍最新 ${last('waist').waist} cm・變化 ${ch('waist')} cm</p>`:''}`:''}
+  ${pts('w').length>=2?`<h3>體重（kg）</h3>${lineChart(pts('w'))}`:''}
+  ${pts('fat').length>=2?`<h3>體脂（%）</h3>${lineChart(pts('fat'),{color:'#A8B5A2'})}`:''}
+  ${pts('waist').length>=2?`<h3>腰圍（cm）</h3>${lineChart(pts('waist'),{color:'#D8B4B0'})}`:''}
+  ${B.length?`<details style="margin-top:8px"><summary>最近紀錄</summary><ul class="list">${[...B].reverse().slice(0,10).map(x=>`<li><div class="g">${md(x.d)}（${WD[parseD(x.d).getDay()]}）<small>${[x.w?x.w+' kg':'',x.fat?'體脂 '+x.fat+'%':'',x.waist?'腰圍 '+x.waist+' cm':''].filter(Boolean).join('・')}</small></div><button type="button" class="del" data-delb="${x.d}" aria-label="刪除">✕</button></li>`).join('')}</ul></details>`:'<p class="note">每週量一兩次就好，固定在早上起床、上完廁所後量，數字最準。</p>'}
   </section>`;
 }
 function bindBody(){
-  $('#bodyForm').onsubmit=e=>{e.preventDefault();const d=$('#bD').value||todayStr(),w=parseFloat($('#bW').value)||0,a=parseFloat($('#bA').value)||0;
-    if(!w&&!a){toast('請輸入體重或腰圍');return}
-    const ex=S.body.find(x=>x.d===d);if(ex){if(w)ex.w=w;if(a)ex.waist=a}else S.body.push({d,w:w||null,waist:a||null});
-    save();toast('⚖️ 記下來了');rCal()};
-  $('#bD').onchange=e=>{const x=S.body.find(b=>b.d===e.target.value)||{};$('#bW').value=x.w??'';$('#bA').value=x.waist??''};
+  $('#bodyForm').onsubmit=e=>{e.preventDefault();const d=$('#bD').value||todayStr(),w=parseFloat($('#bW').value)||0,f=parseFloat($('#bF').value)||0,a=parseFloat($('#bA').value)||0;
+    if(!w&&!f&&!a){toast('請輸入體重、體脂或腰圍');return}
+    const ex=S.body.find(x=>x.d===d);if(ex){if(w)ex.w=w;if(f)ex.fat=f;if(a)ex.waist=a}else S.body.push({d,w:w||null,fat:f||null,waist:a||null});
+    save();toast('⚖️ 記下來了');cloudSoon();rCal()};
+  $('#bD').onchange=e=>{const x=S.body.find(b=>b.d===e.target.value)||{};$('#bW').value=x.w??'';$('#bF').value=x.fat??'';$('#bA').value=x.waist??''};
   $('#main').querySelectorAll('[data-delb]').forEach(b=>b.onclick=()=>askConfirm('刪除這筆紀錄？','','刪除',()=>{S.body=S.body.filter(x=>x.d!==b.dataset.delb);save();rCal()}));
+}
+
+/* ================= 每月運動統計 ================= */
+let monthOff=0;
+function sessKind(x){if(x.xid){const e=S.extra.find(y=>y.id===x.xid);return e?e.type:'other'}return x.day>0?'home':'custom'}
+const KIND_N={home:'🏠 28 天課表',custom:'🧩 自由組合',cardio:'🏃‍♀️ 有氧器材',weights:'🏋️‍♀️ 重訓',other:'🎾 其他活動'};
+function monthCard(){
+  const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+monthOff);const y=d.getFullYear(),m=d.getMonth();
+  const ses=S.sessions.filter(x=>{const t=new Date(x.t);return t.getFullYear()===y&&t.getMonth()===m});
+  const days=new Set(ses.map(x=>dstr(new Date(x.t)))).size,mins=ses.reduce((a,x)=>a+(+x.dur||0),0);
+  const by={};ses.forEach(x=>{const k=sessKind(x);by[k]=(by[k]||0)+(+x.dur||0)});
+  const mx=Math.max(1,...Object.values(by));
+  return `<section class="card"><div class="between"><button type="button" class="iconbtn" id="moPrev" aria-label="上個月">‹</button><b>📆 ${y} 年 ${m+1} 月運動統計</b><button type="button" class="iconbtn" id="moNext" ${monthOff>=0?'disabled':''} aria-label="下個月">›</button></div>
+   <div class="grid3" style="margin-top:12px"><div class="stat"><b>${days}</b><span>運動天數</span></div><div class="stat"><b>${mins}</b><span>總分鐘</span></div><div class="stat"><b>${(mins/60).toFixed(1)}</b><span>小時</span></div></div>
+   ${Object.keys(by).length?`<div style="margin-top:12px;display:grid;gap:8px">${Object.keys(KIND_N).filter(k=>by[k]).map(k=>`<div><div class="between" style="font-size:14px"><span>${KIND_N[k]}</span><b>${by[k]} 分</b></div><div class="bar"><i style="width:${(by[k]/mx*100).toFixed(0)}%;background:${{home:'#8E7F9E',custom:'#B7A6CF',cardio:'#D8B4B0',weights:'#A8B5A2',other:'#E6D5A1'}[k]}"></i></div></div>`).join('')}</div>`:'<p class="note">這個月還沒有運動紀錄</p>'}</section>`;
+}
+function bindMonth(){$('#moPrev').onclick=()=>{monthOff--;rCal()};$('#moNext').onclick=()=>{if(monthOff<0){monthOff++;rCal()}}}
+
+/* ================= 其他運動（健身房等） ================= */
+const CARDIO_EQ=['跑步機','飛輪','橢圓機','划船機','爬樓梯機','戶外走路','戶外跑步','游泳'];
+const WEIGHT_EQ=['腿推機','腿伸展','腿彎舉','臀推機','髖外展','髖內收','胸推','肩推','滑輪下拉','坐姿划船','啞鈴','壺鈴','深蹲架'];
+const OTHER_ACT=['瑜伽','皮拉提斯','爬山','羽球','跳舞','騎腳踏車','游泳'];
+const XT={cardio:{n:'有氧器材',e:'🏃‍♀️'},weights:{n:'重訓',e:'🏋️‍♀️'},other:{n:'其他活動',e:'🎾'}};
+const ptsOf=m=>m>=30?30:m>=10?10:m>=5?5:0;
+function itemText(it){const k=+it.kg,r=+it.reps,s=+it.sets;return `${it.n}${k?` ${k}kg`:''}${r?`×${r}下`:''}${s?`×${s}組`:''}`}
+function xLabel(x){
+  if(x.type==='cardio'){const p=[x.incline?`坡度 ${x.incline}`:'',x.speed?`速度 ${x.speed}`:'',x.dist?`${x.dist} 公里`:''].filter(Boolean).join('・');return `${x.name} ${x.mins} 分${p?`（${p}）`:''}`}
+  if(x.type==='weights')return `重訓 ${x.mins} 分${x.items.length?'：'+x.items.map(itemText).join('、'):''}`;
+  return `${x.name} ${x.mins} 分`;
+}
+function applyExtra(x,isNew){
+  const i=S.extra.findIndex(y=>y.id===x.id);if(i>=0)S.extra[i]=x;else S.extra.unshift(x);S.extra.sort((a,b)=>b.t-a.t);
+  S.sessions=S.sessions.filter(s=>s.xid!==x.id);S.sessions.push({t:x.t,day:0,dur:x.mins,custom:xLabel(x),xid:x.id});S.sessions.sort((a,b)=>b.t-a.t);
+  const date=dstr(new Date(x.t));
+  const tot=S.extra.filter(y=>dstr(new Date(y.t))===date).reduce((a,y)=>a+(+y.mins||0),0);
+  const want=ptsOf(tot),had=S.awarded['x_'+date]||0;let got=0;
+  if(want>had){S.awarded['x_'+date]=want;got=want-had;addPoints(got,`${XT[x.type].n}：${x.name||'重訓'}`)}
+  const d=diffDays(S.start,date)+1;
+  if(x.mins>=5&&d>=1&&d<=28&&!S.done[d]){S.done[d]={dur:x.mins,t:x.t,extra:true};const st=streakFrom(d);
+    if(st>0&&st%7===0&&!S.awarded[kp('s'+d)]){S.awarded[kp('s'+d)]=1;addPoints(50,`連續 ${st} 天！`)}
+    if(Object.keys(S.done).length>=28&&!S.awarded[kp('all')]){S.awarded[kp('all')]=1;addPoints(200,'28 天挑戰完成！')}}
+  save();cloudSoon();if(!got)toast(isNew?'📝 記下來了！':'📝 已更新');
+}
+function rExtra(){
+  const last=S.extra[0];
+  const list=S.extra.slice(0,30).map(x=>`<li><span style="font-size:26px;width:40px;text-align:center">${XT[x.type].e}</span><div class="g"><b>${esc(xLabel(x))}</b><small>${md(dstr(new Date(x.t)))}（${WD[new Date(x.t).getDay()]}）${hm(x.t)}${x.note?'・'+esc(x.note):''}</small></div><button type="button" class="del" data-xe="${x.id}" aria-label="編輯">✎</button><button type="button" class="del" data-xd="${x.id}" aria-label="刪除">✕</button></li>`).join('');
+  $('#main').innerHTML=viewTabs()+`<section class="card"><h2>📝 登記其他運動</h2><p class="note" style="margin-top:-4px">健身房、戶外運動都可以登記，也能補登過去的日子。做滿 5 分鐘也算那天打卡。</p>
+   <div class="grid3">${Object.entries(XT).map(([k,v])=>`<button type="button" class="treat" style="background:${{cardio:'#F3E3E0',weights:'#E6EBE2',other:'#F7F1DE'}[k]};color:var(--ink)" data-xn="${k}"><span class="e">${v.e}</span>${v.n}</button>`).join('')}</div>
+   ${last?`<button type="button" class="btn soft" style="width:100%;margin-top:10px" id="xAgain">🔁 再登一次：${esc(xLabel(last))}</button>`:''}</section>
+  <section class="card"><h2>🗒 最近紀錄</h2>${list?`<ul class="list">${list}</ul>`:'<p class="note">還沒有紀錄</p>'}</section>`;
+  bindViewTabs();
+  $('#main').querySelectorAll('[data-xn]').forEach(b=>b.onclick=()=>extraModal({type:b.dataset.xn}));
+  const ag=$('#xAgain');if(ag)ag.onclick=()=>{const c=JSON.parse(JSON.stringify(last));delete c.id;c.t=null;extraModal(c)};
+  $('#main').querySelectorAll('[data-xe]').forEach(b=>b.onclick=()=>extraModal(S.extra.find(x=>x.id===b.dataset.xe)));
+  $('#main').querySelectorAll('[data-xd]').forEach(b=>b.onclick=()=>askConfirm('刪除這筆運動紀錄？','已經拿到的積分和打卡不會收回。','刪除',()=>{S.extra=S.extra.filter(x=>x.id!==b.dataset.xd);S.sessions=S.sessions.filter(s=>s.xid!==b.dataset.xd);save();cloudSoon();rExtra()}));
+}
+function extraModal(src){
+  const isNew=!src.id;const x={id:src.id||'x'+uid(),type:src.type,name:src.name||'',mins:src.mins||'',speed:src.speed||'',incline:src.incline||'',dist:src.dist||'',items:(src.items||[]).map(i=>({...i})),note:src.note||'',t:src.t||Date.now()};
+  const T=XT[x.type];const opts=x.type==='cardio'?CARDIO_EQ:x.type==='weights'?WEIGHT_EQ:OTHER_ACT;
+  const num=(id,lab,val,ph)=>`<div><label class="f" for="${id}">${lab}</label><input type="number" step="0.1" inputmode="decimal" id="${id}" value="${val}" placeholder="${ph||'可不填'}"></div>`;
+  openModal(`<h2>${T.e} ${isNew?'登記':'編輯'}${T.n}</h2>
+   ${x.type!=='weights'?`<label class="f">${x.type==='cardio'?'器材／項目':'活動'}</label><div class="chips" id="xOpts">${opts.map(o=>`<button type="button" class="chip ${x.name===o?'on':''}" data-v="${o}">${o}</button>`).join('')}</div>
+   <input type="text" id="xName" value="${esc(x.name)}" placeholder="或自己輸入" style="margin-top:8px">`:''}
+   ${x.type==='weights'?`<label class="f">器材／動作（點一下加入）</label><div class="chips" id="xOpts">${opts.map(o=>`<button type="button" class="chip" data-v="${o}">${o}</button>`).join('')}</div>
+   <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="xItemName" placeholder="自己輸入器材名稱"><button type="button" class="iconbtn" id="xItemAdd" aria-label="加入">＋</button></div>
+   <div id="xItems" style="margin-top:8px;display:grid;gap:8px"></div>`:''}
+   <div class="grid2" style="margin-top:4px">${num('xMins','時間（分鐘）',x.mins,'必填')}
+    ${x.type==='cardio'?num('xSpeed','速度',x.speed)+num('xIncline','坡度',x.incline)+num('xDist','距離（公里）',x.dist):''}</div>
+   <div class="grid2"><div><label class="f" for="xT">日期時間</label><input type="datetime-local" id="xT" value="${dtv(x.t)}"></div><div><label class="f" for="xNote">備註</label><input type="text" id="xNote" value="${esc(x.note)}"></div></div>
+   <div class="row" style="margin-top:14px"><button type="button" class="btn soft" style="flex:1" data-close>取消</button><button type="button" class="btn" style="flex:1" id="xOk">儲存</button></div>`);
+  const drawItems=()=>{const box=$('#xItems');if(!box)return;
+    box.innerHTML=x.items.length?x.items.map((it,i)=>`<div style="background:var(--bg);border-radius:14px;padding:8px 10px"><div class="between"><b>${esc(it.n)}</b><button type="button" class="del" data-ri="${i}" aria-label="移除">✕</button></div>
+      <div class="grid3"><div><label class="f" style="margin-top:0">重量 kg</label><input type="number" step="0.5" inputmode="decimal" data-i="${i}" data-k="kg" value="${it.kg??''}"></div><div><label class="f" style="margin-top:0">次數</label><input type="number" inputmode="numeric" data-i="${i}" data-k="reps" value="${it.reps??''}"></div><div><label class="f" style="margin-top:0">組數</label><input type="number" inputmode="numeric" data-i="${i}" data-k="sets" value="${it.sets??''}"></div></div></div>`).join(''):'<p class="note" style="margin:0">還沒加入器材</p>';
+    box.querySelectorAll('input').forEach(inp=>inp.oninput=()=>{x.items[+inp.dataset.i][inp.dataset.k]=inp.value});
+    box.querySelectorAll('[data-ri]').forEach(b=>b.onclick=()=>{x.items.splice(+b.dataset.ri,1);drawItems()})};
+  if(x.type==='weights'){
+    $('#xOpts').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;x.items.push({n:b.dataset.v,kg:'',reps:'',sets:''});drawItems()};
+    $('#xItemAdd').onclick=()=>{const n=$('#xItemName').value.trim();if(!n)return;x.items.push({n,kg:'',reps:'',sets:''});$('#xItemName').value='';drawItems()};
+    drawItems();
+  }else bindChips('xOpts',v=>{x.name=v;$('#xName').value=v});
+  $('#xOk').onclick=()=>{
+    if(x.type!=='weights')x.name=$('#xName').value.trim();else x.name='重訓';
+    x.mins=parseInt($('#xMins').value)||0;
+    if(x.type==='cardio'){x.speed=$('#xSpeed').value;x.incline=$('#xIncline').value;x.dist=$('#xDist').value}
+    x.items=x.items.filter(i=>i.n);x.note=$('#xNote').value.trim();
+    const t=new Date($('#xT').value).getTime();x.t=t||Date.now();
+    if(x.type!=='weights'&&!x.name){toast('請選擇或輸入項目');return}
+    if(!x.mins){toast('請填運動時間（分鐘）');return}
+    if(x.t>Date.now()+60000){toast('時間不能在未來');return}
+    closeModal();applyExtra(x,isNew);rExtra()};
 }
 
 /* ================= 每週小結 ================= */
