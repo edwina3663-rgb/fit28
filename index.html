@@ -55,7 +55,7 @@ nav button.on{color:var(--deep);background:var(--lav2);font-weight:700}
 .btn.sm{padding:8px 12px;min-height:40px;font-size:14px}
 .btn:disabled{opacity:.45}
 .iconbtn{border:0;background:var(--lav2);color:var(--deep);border-radius:12px;width:44px;height:44px;font-size:20px;font-weight:700}
-.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.exlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
 .ex{border:0;background:var(--bg);border-radius:18px;padding:8px;text-align:center;cursor:pointer}
 .ex svg{width:100%;height:auto;display:block}
 .ex b{display:block;font-size:14px}
@@ -551,6 +551,23 @@ Object.keys(EX).forEach(id=>EX[id].office=OFFICE.has(id));
 const stars=n=>'⭐'.repeat(n||1);
 const ARROWS={turnknee:{j:'w1',b:1},wallknee:{j:'k1',b:-1},wallcross:{j:'f1',b:1},wallsquat:{j:'p',b:1},wallfairy:{j:'p',b:1},hipabduct:{j:'f1',b:1},anklemob:{j:'k1',b:-1},clamshell:{j:'k1',b:1},hydrant:{j:'k1',b:1},donkey:{j:'f1',b:-1},sideleg:{j:'f1',b:-1},tspine:{j:'w1',b:1},ninety:{j:'k1',b:-1},figure4:{j:'k2',b:1},bridge:{j:'p',b:1},singlebridge:{j:'p',b:1},legraise:{j:'f1',b:1},superman:{j:'w1',b:1},birddog:{j:'w1',b:-1},catcow:{j:'h',b:1},frog:{j:'p',b:-1},sidesquat:{j:'p',b:1},cossack:{j:'p',b:1},butterfly:{j:'k1',b:1},wallangel:{j:'w1',b:-1},downdog:{j:'p',b:-1},calfraise:{j:'f1',b:1}};
 const TIPS={
+ intervalwalk:'快走3分鐘、慢走3分鐘交替，來回做',
+ inchworm:'彎腰手碰地 → 手往前爬到平板 → 再爬回來站好',
+ chairdip:'背對椅子手撐椅緣 → 身體往下沉 → 推回來',
+ reversecrunch:'躺著膝蓋彎 → 用肚子把屁股捲離地面',
+ squatcalf:'深蹲站起來時順勢踮腳尖，停1秒',
+ standingkick:'扶牆站 → 一腳往後踢，夾緊屁股',
+ wallpushup:'面對牆手扶牆 → 身體一直線靠近牆 → 推回來',
+ armpulse:'雙手側平舉 → 小幅度上下彈，不要放下',
+ overheadpress:'手在肩膀旁握拳 → 往上推直 → 慢慢放下',
+ armcurl:'手垂兩側握拳 → 慢慢彎手肘 → 夾緊再放下',
+ tricepkick:'身體微前傾 → 小手臂往後伸直，夾手臂後側',
+ diamondknee:'跪姿雙手靠攏成菱形 → 慢慢往下 → 推回來',
+ jumpreach:'膝蓋微彎 → 跳起來雙手往上摸高 → 輕輕落地',
+ cobra:'趴著手放胸口旁 → 推起上半身，背往後彎',
+ legswing:'扶牆站 → 一腳前後像鐘擺慢慢擺',
+ tallreach:'雙手往上伸 + 踮腳尖，盡量摸天花板',
+ jumprope:'假裝跳繩，小跳躍腳尖落地，手跟著繞',
  slowjog:'原地小步跑 → 前腳掌輕輕落地，速度慢到可以邊跑邊說話',
  march:'站直 → 左右膝蓋輪流抬到腰的高度，手跟著擺',
  armcircle:'雙手側平舉 → 由小圈畫到大圈，前後各繞一半時間',
@@ -802,7 +819,7 @@ function sessionSummary(segs){
 let wView='today',libCat='all';
 function viewTabs(){return `<div class="seg" id="wvSeg" style="margin-bottom:14px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['today','📅<br>今日課表'],['custom','🧩<br>自由組合'],['extra','📝<br>其他運動'],['lib','📖<br>動作圖鑑']].map(([k,l])=>`<button type="button" data-wv="${k}" class="${wView===k?'on':''}">${l}</button>`).join('')}</div>`}
 function bindViewTabs(){$('#wvSeg').onclick=e=>{const b=e.target.closest('[data-wv]');if(!b)return;wView=b.dataset.wv;rWorkout();window.scrollTo(0,0)}}
-const exCards=ids=>`<div class="exlist">${ids.map(id=>`<button type="button" class="ex" data-ex="${id}">${figure(id)}<b>${EX[id].n}</b><span>${CATS[EX[id].cat]||''}・${stars(EX[id].lv)}${EX[id].side?'・↔ 左右':''}</span></button>`).join('')}</div>`;
+const exCards=ids=>`<div class="exlist">${ids.map(id=>`<button type="button" class="ex" data-ex="${id}">${figure(id)}<b>${EX[id].n}</b>${TIPS[id]?`<small style="display:block;color:var(--mute);font-size:12px;line-height:1.4;margin:2px 0">${TIPS[id]}</small>`:''}<span>${CATS[EX[id].cat]||''}・${stars(EX[id].lv)}${EX[id].side?'・↔ 左右':''}</span></button>`).join('')}</div>`;
 function todayCard(){const t=todayStr();const mins=S.sessions.filter(x=>dstr(new Date(x.t))===t).reduce((a,x)=>a+(+x.dur||0),0);
   const w=waterToday(),pts=S.plog.filter(x=>dstr(new Date(x.t))===t&&x.n>0).reduce((a,x)=>a+x.n,0),F=S.fast;
   const fs=F.active?hmDur((Date.now()-F.active)/1000):(inWindow(Date.now())?'進食中':'—');
