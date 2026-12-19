@@ -636,12 +636,12 @@ function halfSides(segs){const out=[];segs.forEach(s=>{if(s.kind!=='rest'&&EX[s.
 const BONES=[['p','k2','bk'],['k2','f2','bk'],['n','e2','bk'],['e2','w2','bk'],['n','p','fr'],['p','k1','fr'],['k1','f1','fr'],['n','e1','fr'],['e1','w1','fr']];
 /* Q 版小女生（漫畫風 v3）：約 2 頭身、圓臉大眼、細描邊、馬尾蝴蝶結、會換表情 */
 const GIRL={skin:'#FFE8D8',skinB:'#F5D6C2',ol:'#8A6E7E',shirt:'#C3AEDD',shirtB:'#D8CBEB',shorts:'#F2DFA8',shortsB:'#F7EAC6',hair:'#6B5560',hairHi:'#A58B9B',eye:'#3B302C'};
-const HR=22;
+const HR=15;
 const FRONT_FACE=['turnknee','hipabduct','armcircle','shoulder','sidebend','slowjog','march','calfraise','sumosquat','sidesquat','cossack','goddess','butterfly','ninety','stepjack','kneetwist','sideshuffle','russiantwist','wallangel','singlestand'],UP_FACE=['bridge','deadbug','figure4','legraise','singlebridge'];
 const HARD=['wallfairy','plank','pushup','kneepushup','sideplank','wallsit','superman','bulgarian','climber','squat','lunge','pausesquat','pulsesquat','cossack','sidesquat','goddess','legraise','planktap','russiantwist','bearhold','singlebridge','boxsquat'];
 const RELAX=['quad','fold','shoulder','sidebend','squathold','frog','butterfly','hipflexor','figure4','catcow','tspine','ninety'];
 function chibify(P,lift){
-  const k={t:.64,u:.7,f:.68,th:.68,sh:.64};
+  const k={t:.82,u:.88,f:.86,th:.86,sh:.84};
   const go=(a,b,s)=>[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];
   const Q={p:[...P.p]};Q.n=go(P.p,P.n,k.t);
   const off=(from,to,base,s)=>[base[0]+(to[0]-from[0])*s,base[1]+(to[1]-from[1])*s];
@@ -700,7 +700,7 @@ function girlProfile(mood){
   ${mood==='hard'?sweat(9,-8):''}`;
 }
 function figure(id){
-  const e=EX[id];if(!e)return '';const lift=!UP_FACE.includes(id);const A=chibify(e.A,lift),B=chibify(e.B||e.A,lift);
+  const e=EX[id];if(!e)return '';const lift=!UP_FACE.includes(id);const A=chibify(e.A,lift),B0=chibify(e.B||e.A,lift),B={dir:B0.dir};['p','n','e1','w1','e2','w2','k1','f1','k2','f2','h'].forEach(j=>{const f=j==='h'?1.15:1.45;B[j]=[+(A[j][0]+(B0[j][0]-A[j][0])*f).toFixed(1),+Math.min(128,A[j][1]+(B0[j][1]-A[j][1])*f).toFixed(1)]});
   const mood=HARD.includes(id)?'hard':RELAX.includes(id)?'happy':'';
   const an=(attr,a,b)=>a===b?'':`<animate attributeName="${attr}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
   const AT=(type,a,b)=>a===b?'':`<animateTransform attributeName="transform" type="${type}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
