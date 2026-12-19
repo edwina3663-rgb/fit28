@@ -232,6 +232,8 @@ const PRESETS=[
   {id:'p_legs',name:'🦵 下肢穩定',mode:'reps',restSet:30,restEx:45,ex:['boxsquat','bridge','hipabduct','anklemob'],items:[{id:'boxsquat',reps:12,sets:2},{id:'bridge',reps:15,sets:2},{id:'hipabduct',reps:12,sets:2},{id:'anklemob',reps:10,sets:1}],w:40,r:20,rounds:1},
   {id:'p_100',name:'🔥 每天 100 下',mode:'reps',restSet:20,restEx:30,ex:['turnknee'],items:[{id:'turnknee',reps:50,sets:2}],w:40,r:20,rounds:1},
   {id:'p_wall',name:'🧱 扶牆系列',mode:'reps',restSet:20,restEx:30,ex:['wallknee','wallcross','wallsquat','wallfairy'],items:[{id:'wallknee',reps:20,sets:2},{id:'wallcross',reps:20,sets:2},{id:'wallsquat',reps:20,sets:2},{id:'wallfairy',reps:20,sets:2}],w:40,r:20,rounds:1},
+  {id:'p_arm',name:'💪 手臂雕塑',ex:['wallpushup','armpulse','overheadpress','armcurl','tricepkick','chairdip'],w:40,r:15,rounds:1},
+  {id:'p_kid',name:'🌟 親子增高伸展',ex:['jumpreach','jumprope','tallreach','cobra','catcow','legswing'],w:40,r:15,rounds:1},
   {id:'p_office',name:'🏢 辦公室燃脂',ex:['slowjog','wallfairy','squatcalf','standingkick','boxing','chairdip'],w:40,r:15,rounds:1},
   {id:'p_burn',name:'🔥 燃脂加強',ex:['intervalwalk','squatcalf','inchworm','chairdip','reversecrunch','standingkick'],w:40,r:15,rounds:1},
   {id:'p_desk10',name:'🧍‍♀️ 久坐救星 10 分',ex:['catcow','wallangel','tspine','hipflexor','downdog','shoulder','birddog','superman','fold','sidebend'],w:35,r:8,rounds:1}
@@ -499,6 +501,39 @@ const EX={
  standingkick:{n:'站姿後踢腿',e:'🦵',steps:['扶著牆或椅背站好','一腳往後踢，夾緊屁股','上半身保持直立，不要往前倒','慢慢放下，時間過一半換腳'],bad:'用腰往後折、踢太高',easy:'踢低一點，重點是夾臀',
   A:P({e1:[88,64],w1:[96,78],e2:[114,62],w2:[126,72]}),
   B:P({e1:[88,64],w1:[96,78],e2:[114,62],w2:[126,72],k2:[122,96],f2:[144,106]})},
+ wallpushup:{n:'扶牆伏地挺身',e:'🧱',prop:'wallL',steps:['面對牆站，雙手扶牆與肩同高','身體保持一直線，彎手肘靠近牆','再推回來','腳站越遠越難'],bad:'屁股往後翹、腰塌下去',easy:'腳站近一點',
+  A:{h:[78,34],n:[84,48],p:[112,84],e1:[74,52],w1:[66,50],e2:[76,54],w2:[68,52],k1:[116,104],f1:[124,126],k2:[118,105],f2:[126,126]},
+  B:{h:[62,44],n:[68,58],p:[104,88],e1:[58,58],w1:[66,50],e2:[60,60],w2:[68,52],k1:[112,106],f1:[124,126],k2:[114,107],f2:[126,126]}},
+ armpulse:{n:'手臂小脈衝',e:'💪',steps:['雙手側平舉，與肩同高','手掌朝下，小幅度上下彈動','不要聳肩，感覺手臂痠','全程手不放下'],bad:'聳肩、用身體晃',easy:'手放低一點，或中間休息',
+  A:P({e1:[80,52],w1:[58,48],e2:[120,52],w2:[142,48]}),
+  B:P({e1:[80,50],w1:[58,42],e2:[120,50],w2:[142,42]})},
+ overheadpress:{n:'徒手肩推',e:'🏋️‍♀️',steps:['雙手在肩膀旁邊握拳','往上推直，像舉重一樣','慢慢放回肩膀旁','肚子收緊不要挺腰'],bad:'腰往後折、聳肩',easy:'推一半高度就好',
+  A:P({e1:[82,62],w1:[84,44],e2:[118,62],w2:[116,44]}),
+  B:P({e1:[88,40],w1:[90,16],e2:[112,40],w2:[110,16]})},
+ armcurl:{n:'徒手二頭彎舉',e:'🦾',steps:['雙手垂在身體兩側，握拳','想像拿著重物，慢慢彎起手肘','在上面夾緊 1 秒','慢慢放下，不要甩'],bad:'用身體晃、手肘往前跑',easy:'一次做一邊',
+  A:P({e1:[84,66],w1:[86,84],e2:[116,66],w2:[114,84]}),
+  B:P({e1:[84,66],w1:[92,50],e2:[116,66],w2:[108,50]})},
+ tricepkick:{n:'後踢手臂',e:'👋',steps:['身體微微前傾，背打直','手肘夾在身體旁邊','小手臂往後伸直，夾緊手臂後側','慢慢回來，不要甩'],bad:'手肘掉下來、用甩的',easy:'站直做，幅度小一點',
+  A:P({h:[86,30],n:[92,44],p:[108,78],e1:[88,60],w1:[96,74],e2:[96,62],w2:[104,76]}),
+  B:P({h:[86,30],n:[92,44],p:[108,78],e1:[88,60],w1:[72,58],e2:[96,62],w2:[80,60]})},
+ diamondknee:{n:'跪姿鑽石伏地挺身',e:'💎',steps:['跪姿，雙手在胸口下方靠攏，拇指食指碰成菱形','身體一直線，慢慢往下','手肘貼著身體，不要打開','推回來，練手臂後側'],bad:'手肘打開、屁股翹高',easy:'手放開一點，跟肩同寬',
+  A:{h:[52,72],n:[64,80],p:[122,104],e1:[66,102],w1:[66,124],e2:[70,102],w2:[70,124],k1:[140,116],f1:[162,118],k2:[142,117],f2:[164,119]},
+  B:{h:[52,90],n:[64,96],p:[122,108],e1:[52,106],w1:[66,124],e2:[56,106],w2:[70,124],k1:[140,116],f1:[162,118],k2:[142,117],f2:[164,119]}},
+ jumpreach:{n:'跳躍摸高',e:'🌟',steps:['站好，膝蓋微彎','用力往上跳，雙手往上伸摸高','輕輕落地，膝蓋緩衝','跟女兒比賽誰摸得高'],bad:'落地膝蓋鎖死、腳跟重重砸地',easy:'踮腳尖往上伸，不用跳',
+  A:P({k1:[94,102],f1:[94,126],k2:[106,102],f2:[106,126],e1:[86,58],w1:[90,76],e2:[114,58],w2:[110,76]}),
+  B:{h:[100,14],n:[100,28],p:[100,62],e1:[90,24],w1:[88,2],e2:[110,24],w2:[112,2],k1:[94,88],f1:[92,112],k2:[106,88],f2:[108,112]}},
+ cobra:{n:'眼鏡蛇式',e:'🐍',steps:['趴著，雙手放在胸口旁邊','慢慢把上半身推起來，背往後彎','肩膀放鬆，不要聳肩','停留呼吸，再慢慢趴回去'],bad:'手肘鎖死硬撐、脖子往後折',easy:'用手肘撐著就好，不用推太高',
+  A:{h:[40,102],n:[52,108],p:[116,120],e1:[62,118],w1:[58,124],e2:[64,119],w2:[60,125],k1:[146,122],f1:[176,123],k2:[147,123],f2:[177,124]},
+  B:{h:[34,66],n:[48,76],p:[116,118],e1:[58,100],w1:[58,124],e2:[61,100],w2:[61,124],k1:[146,120],f1:[176,122],k2:[147,121],f2:[177,123]}},
+ legswing:{n:'前後擺腿',e:'🦵',steps:['扶著牆或椅背站好','一腳前後慢慢擺動，像鐘擺','上半身保持直立','時間過一半換腳'],bad:'用腰甩、身體跟著晃',easy:'擺小一點',
+  A:P({e1:[86,62],w1:[94,76],e2:[114,60],w2:[126,70],k2:[108,100],f2:[112,124]}),
+  B:P({e1:[86,62],w1:[94,76],e2:[114,60],w2:[126,70],k2:[120,94],f2:[142,88]})},
+ tallreach:{n:'踮腳摸天花板',e:'🙆‍♀️',steps:['雙腳站穩，雙手往上伸直','踮起腳尖，盡量往上摸','感覺全身被拉長','慢慢放下腳跟'],bad:'身體往前倒、聳肩夾脖子',easy:'不踮腳，只伸手',
+  A:P({e1:[88,44],w1:[92,24],e2:[112,44],w2:[108,24]}),
+  B:{h:[100,22],n:[100,36],p:[100,72],e1:[90,30],w1:[92,6],e2:[110,30],w2:[108,6],k1:[96,96],f1:[95,120],k2:[104,96],f2:[105,120]}},
+ jumprope:{n:'假裝跳繩',e:'🪢',steps:['假裝手上有跳繩，雙手在身體兩側繞圈','小跳躍，腳尖輕輕落地','節奏穩穩的，不要跳太高','跟女兒一起跳，數到幾下'],bad:'跳太高、腳跟砸地',easy:'不用跳，踮腳彈動就好',
+  A:P({e1:[84,62],w1:[76,76],e2:[116,62],w2:[124,76],k1:[94,102],f1:[94,126],k2:[106,102],f2:[106,126]}),
+  B:{h:[100,20],n:[100,34],p:[100,68],e1:[84,56],w1:[72,66],e2:[116,56],w2:[128,66],k1:[94,92],f1:[92,114],k2:[106,92],f2:[108,114]}},
  sidebend:{n:'側彎伸展',e:'🌙',steps:['雙腳站穩','一手往上舉','身體往另一側彎，感覺側腰被拉長','時間過一半換邊'],bad:'身體往前倒',easy:'手扶腰做',
   A:P({h:[90,30],n:[96,45],e1:[84,30],w1:[76,14],e2:[110,62],w2:[112,78]}),
   B:P({h:[110,30],n:[104,45],e2:[116,30],w2:[124,14],e1:[90,62],w1:[88,78]})}
@@ -509,9 +544,9 @@ const META={slowjog:['cardio',1],march:['cardio',1],armcircle:['cardio',1],squat
  goddess:['hip',2],hydrant:['hip',1],clamshell:['hip',1],frog:['hip',2],butterfly:['hip',1],ninety:['hip',2],hipflexor:['hip',1],figure4:['hip',1],
  stepjack:['cardio',1],boxing:['cardio',1],kneetwist:['cardio',2],sideshuffle:['cardio',1],
  legraise:['core',2],planktap:['core',2],russiantwist:['core',2],bearhold:['core',2],singlebridge:['glute',3],donkey:['glute',1],
- wallangel:['posture',1],catcow:['posture',1],tspine:['posture',1],downdog:['posture',2],singlestand:['balance',1],hipabduct:['hip',1],turnknee:['cardio',1],wallknee:['wall',1],wallcross:['wall',1],wallsquat:['wall',1],wallfairy:['wall',2],anklemob:['stretch',1],singledl:['balance',3],intervalwalk:['cardio',1],inchworm:['core',2],chairdip:['upper',2],reversecrunch:['core',2],squatcalf:['leg',2],standingkick:['glute',1]};
+ wallangel:['posture',1],catcow:['posture',1],tspine:['posture',1],downdog:['posture',2],singlestand:['balance',1],hipabduct:['hip',1],turnknee:['cardio',1],wallknee:['wall',1],wallcross:['wall',1],wallsquat:['wall',1],wallfairy:['wall',2],anklemob:['stretch',1],singledl:['balance',3],intervalwalk:['cardio',1],inchworm:['core',2],chairdip:['upper',2],reversecrunch:['core',2],squatcalf:['leg',2],standingkick:['glute',1],wallpushup:['upper',1],armpulse:['upper',1],overheadpress:['upper',1],armcurl:['upper',1],tricepkick:['upper',2],diamondknee:['upper',3],jumpreach:['cardio',2],cobra:['stretch',1],legswing:['hip',1],tallreach:['stretch',1],jumprope:['cardio',2]};
 Object.entries(META).forEach(([id,[c,l]])=>{if(EX[id]){EX[id].cat=c;EX[id].lv=l}});
-const OFFICE=new Set(["slowjog", "march", "armcircle", "squat", "lunge", "bulgarian", "wallsit", "quad", "fold", "shoulder", "calfraise", "boxsquat", "squathold", "pausesquat", "sumosquat", "pulsesquat", "sidesquat", "cossack", "goddess", "stepjack", "boxing", "kneetwist", "sideshuffle", "wallangel", "singlestand", "singledl", "hipabduct", "anklemob", "turnknee", "wallknee", "wallcross", "wallsquat", "wallfairy", "sidebend", "intervalwalk", "chairdip", "squatcalf", "standingkick"]);
+const OFFICE=new Set(["slowjog", "march", "armcircle", "squat", "lunge", "bulgarian", "wallsit", "quad", "fold", "shoulder", "calfraise", "boxsquat", "squathold", "pausesquat", "sumosquat", "pulsesquat", "sidesquat", "cossack", "goddess", "stepjack", "boxing", "kneetwist", "sideshuffle", "wallangel", "singlestand", "singledl", "hipabduct", "anklemob", "turnknee", "wallknee", "wallcross", "wallsquat", "wallfairy", "sidebend", "intervalwalk", "chairdip", "squatcalf", "standingkick","wallpushup","armpulse","overheadpress","armcurl","tricepkick","legswing","tallreach"]);
 Object.keys(EX).forEach(id=>EX[id].office=OFFICE.has(id));
 const stars=n=>'⭐'.repeat(n||1);
 const ARROWS={turnknee:{j:'w1',b:1},wallknee:{j:'k1',b:-1},wallcross:{j:'f1',b:1},wallsquat:{j:'p',b:1},wallfairy:{j:'p',b:1},hipabduct:{j:'f1',b:1},anklemob:{j:'k1',b:-1},clamshell:{j:'k1',b:1},hydrant:{j:'k1',b:1},donkey:{j:'f1',b:-1},sideleg:{j:'f1',b:-1},tspine:{j:'w1',b:1},ninety:{j:'k1',b:-1},figure4:{j:'k2',b:1},bridge:{j:'p',b:1},singlebridge:{j:'p',b:1},legraise:{j:'f1',b:1},superman:{j:'w1',b:1},birddog:{j:'w1',b:-1},catcow:{j:'h',b:1},frog:{j:'p',b:-1},sidesquat:{j:'p',b:1},cossack:{j:'p',b:1},butterfly:{j:'k1',b:1},wallangel:{j:'w1',b:-1},downdog:{j:'p',b:-1},calfraise:{j:'f1',b:1}};
