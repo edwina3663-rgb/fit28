@@ -709,8 +709,24 @@ function frontify(Q){
    e1:[cx-es,e[1]],w1:[cx-ws,w[1]],e2:[cx+es,e[1]],w2:[cx+ws,w[1]],
    k1:[cx-ks,k[1]],f1:[cx-fs,f[1]],k2:[cx+ks,k[1]],f2:[cx+fs,f[1]]};
 }
+function posePanel(Q,ox){
+  const sc=.62,tx=x=>ox+(x-100)*sc+45,ty=y=>8+y*.88;
+  const pt=j=>[tx(Q[j][0]).toFixed(1),ty(Q[j][1]).toFixed(1)];
+  const ln=(a,b,col,w)=>{const A=pt(a),B=pt(b);return `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`};
+  const hd=pt('h');
+  return ln('p','k2',GIRL.skinB,7)+ln('k2','f2',GIRL.skinB,6.5)+ln('n','e2',GIRL.skinB,6.5)+ln('e2','w2',GIRL.skinB,6.5)
+   +ln('p','n',GIRL.shirt,17)+ln('p','k1',GIRL.shorts,10)
+   +ln('p','k1',GIRL.skin,7)+ln('k1','f1',GIRL.skin,6.5)+ln('n','e1',GIRL.skin,6.5)+ln('e1','w1',GIRL.skin,6.5)
+   +`<circle cx="${pt('w1')[0]}" cy="${pt('w1')[1]}" r="3.6" fill="${GIRL.skin}"/><circle cx="${pt('w2')[0]}" cy="${pt('w2')[1]}" r="3.6" fill="${GIRL.skin}"/>`
+   +`<ellipse cx="${pt('f1')[0]}" cy="${pt('f1')[1]}" rx="5.5" ry="3.6" fill="#fff" stroke="${GIRL.ol}"/><ellipse cx="${pt('f2')[0]}" cy="${pt('f2')[1]}" rx="5.5" ry="3.6" fill="#fff" stroke="${GIRL.ol}"/>`
+   +`<g transform="translate(${hd[0]} ${hd[1]}) scale(.72)">${girlHead('')}</g>`;
+}
 function figure(id){
-  const e=EX[id];if(!e)return '';const lift=!UP_FACE.includes(id);const A=chibify(e.A,lift),B0=chibify(e.B||e.A,lift),B={dir:B0.dir};['p','n','e1','w1','e2','w2','k1','f1','k2','f2','h'].forEach(j=>{const f=j==='h'?1.15:1.45;B[j]=[+(A[j][0]+(B0[j][0]-A[j][0])*f).toFixed(1),+Math.min(128,A[j][1]+(B0[j][1]-A[j][1])*f).toFixed(1)]});
+  const e=EX[id];if(!e)return '';
+  const lift2=!UP_FACE.includes(id);
+  const PA=chibify(e.A,lift2),PB=chibify(e.B||e.A,lift2);
+  return `<svg viewBox="10 6 180 134" class="fig" role="img" aria-label="${e.n}"><rect x="10" y="6" width="180" height="134" rx="18" fill="#FBF8F4"/><ellipse cx="55" cy="130" rx="38" ry="5" fill="#EDE3C4"/><ellipse cx="145" cy="130" rx="38" ry="5" fill="#EDE3C4"/>${posePanel(PA,10)}<path d="M94 62 L106 72 L94 82 Z" fill="#D8B4B0"/>${posePanel(PB,100)}</svg>`;
+  const e2=EX[id];if(!e2)return '';const lift=!UP_FACE.includes(id);const A=chibify(e.A,lift),B0=chibify(e.B||e.A,lift),B={dir:B0.dir};['p','n','e1','w1','e2','w2','k1','f1','k2','f2','h'].forEach(j=>{const f=j==='h'?1.15:1.45;B[j]=[+(A[j][0]+(B0[j][0]-A[j][0])*f).toFixed(1),+Math.min(128,A[j][1]+(B0[j][1]-A[j][1])*f).toFixed(1)]});
   const mood=HARD.includes(id)?'hard':RELAX.includes(id)?'happy':'';
   const an=(attr,a,b)=>a===b?'':`<animate attributeName="${attr}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
   const AT=(type,a,b)=>a===b?'':`<animateTransform attributeName="transform" type="${type}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
