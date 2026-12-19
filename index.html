@@ -710,7 +710,7 @@ function frontify(Q){
    k1:[cx-ks,k[1]],f1:[cx-fs,f[1]],k2:[cx+ks,k[1]],f2:[cx+fs,f[1]]};
 }
 function figure(id){
-  const e=EX[id];if(!e)return '';const lift=!UP_FACE.includes(id);let A=chibify(e.A,lift),B0=chibify(e.B||e.A,lift);if(FRONT_BODY.has(id)){A=frontify(A);B0=frontify(B0)}const B={dir:B0.dir};['p','n','e1','w1','e2','w2','k1','f1','k2','f2','h'].forEach(j=>{const f=j==='h'?1.15:1.45;B[j]=[+(A[j][0]+(B0[j][0]-A[j][0])*f).toFixed(1),+Math.min(128,A[j][1]+(B0[j][1]-A[j][1])*f).toFixed(1)]});
+  const e=EX[id];if(!e)return '';const lift=!UP_FACE.includes(id);const A=chibify(e.A,lift),B0=chibify(e.B||e.A,lift),B={dir:B0.dir};['p','n','e1','w1','e2','w2','k1','f1','k2','f2','h'].forEach(j=>{const f=j==='h'?1.15:1.45;B[j]=[+(A[j][0]+(B0[j][0]-A[j][0])*f).toFixed(1),+Math.min(128,A[j][1]+(B0[j][1]-A[j][1])*f).toFixed(1)]});
   const mood=HARD.includes(id)?'hard':RELAX.includes(id)?'happy':'';
   const an=(attr,a,b)=>a===b?'':`<animate attributeName="${attr}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
   const AT=(type,a,b)=>a===b?'':`<animateTransform attributeName="transform" type="${type}" values="${a};${b};${a}" keyTimes="0;.5;1" calcMode="spline" keySplines=".37 0 .63 1;.37 0 .63 1" dur="2.8s" repeatCount="indefinite"/>`;
@@ -731,7 +731,7 @@ function figure(id){
   s+=leg('k2','f2',true)+arm('e2','w2',true);
   s+=OL(A.p,mx(A.p,A.n,.25),B.p,mx(B.p,B.n,.25),GIRL.shorts,23)+OL(A.n,mx(A.n,A.p,.62),B.n,mx(B.n,B.p,.62),GIRL.shirt,25)+OL(mx(A.n,A.p,.45),mx(A.n,A.p,.55),mx(B.n,B.p,.45),mx(B.n,B.p,.55),'#E9DFF5',25.5);
   s+=leg('k1','f1',false)+arm('e1','w1',false);
-  const mode=(FRONT_FACE.includes(id)||FRONT_BODY.has(id))?'front':UP_FACE.includes(id)?'up':'side';
+  const mode=FRONT_FACE.includes(id)?'front':UP_FACE.includes(id)?'up':'side';
   let inner;
   if(mode==='front')inner=girlHead(mood);
   else{const ra=headAng(A,mode==='up'),rb=headAng(B,mode==='up');
