@@ -907,11 +907,15 @@ function showEx(id){
   <div class="row" style="margin-top:14px"><a class="btn soft" style="flex:1;text-align:center;text-decoration:none;line-height:24px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.n+' 教學')}" target="_blank" rel="noopener">▶ 看 YouTube 影片</a><button type="button" class="btn" style="flex:1" data-close>知道了</button></div>`);
 }
 
+const TAGS={height:['jumpreach','jumprope','tallreach','cobra','catcow','legswing','fold','downward','calfraise','shoulder'],
+arm:['wallpushup','armpulse','overheadpress','armcurl','tricepkick','diamondknee','chairdip','pushup','kneepushup','armcircle','wallangel','boxing'],
+glute:['squat','glute','clamshell','fire','donkey','bridge','hipthrust','lunge','bulgarian','cossack','sumosquat','sidesquat','goddess','standingkick','hipabduct','wallsquat','boxsquat','squathold','pausesquat','pulsesquat','squatcalf','singledl']};
+const inTag=(id,t)=>TAGS[t]&&TAGS[t].includes(id);
 /* ================= 動作圖鑑 ================= */
 function rLib(){
-  const ids=Object.keys(EX).filter(id=>libCat==='all'||(libCat==='office'?EX[id].office:EX[id].cat===libCat)).sort((a,b)=>(EX[a].lv||1)-(EX[b].lv||1));
+  const ids=Object.keys(EX).filter(id=>libCat==='all'||(libCat==='office'?EX[id].office:TAGS[libCat]?inTag(id,libCat):EX[id].cat===libCat)).sort((a,b)=>(EX[a].lv||1)-(EX[b].lv||1));
   $('#main').innerHTML=viewTabs()+`<section class="card"><h2>📖 動作圖鑑 <span class="note">${Object.keys(EX).length} 個動作</span></h2>
-   <div class="chips" id="catChips"><button type="button" class="chip ${libCat==='all'?'on':''}" data-c="all">全部</button><button type="button" class="chip ${libCat==='office'?'on':''}" data-c="office">🏢 辦公室可做</button>${Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${libCat===k?'on':''}" data-c="${k}">${v}</button>`).join('')}</div>
+   <div class="chips" id="catChips"><button type="button" class="chip ${libCat==='all'?'on':''}" data-c="all">全部</button><button type="button" class="chip ${libCat==='office'?'on':''}" data-c="office">🏢 辦公室可做</button><button type="button" class="chip ${libCat==='height'?'on':''}" data-c="height">🌟 增高伸展</button><button type="button" class="chip ${libCat==='arm'?'on':''}" data-c="arm">💪 手臂</button><button type="button" class="chip ${libCat==='glute'?'on':''}" data-c="glute">🍑 臀腿</button>${Object.entries(CATS).map(([k,v])=>`<button type="button" class="chip ${libCat===k?'on':''}" data-c="${k}">${v}</button>`).join('')}</div>
    <p class="note">由簡單排到難，點動作可以看教學和影片。⭐ 越多越難。</p>${exCards(ids)}</section>`;
   bindViewTabs();
   $('#catChips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;libCat=b.dataset.c;rLib()};
