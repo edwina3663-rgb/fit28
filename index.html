@@ -1115,12 +1115,24 @@ function roundsCard(){
     return `<li><span style="font-size:24px">${n>=28?'🏆':n>=20?'🥈':'🐾'}</span><div class="g"><b>第 ${r.round} 輪</b>・完成 ${n} / 28 天<small>${md(r.start)} – ${md(r.end)}${a||b?`・深蹲 ${a?.sq??'—'}→${b?.sq??'—'}、伏地挺身 ${a?.pu??'—'}→${b?.pu??'—'}、平板 ${a?.pl??'—'}→${b?.pl??'—'} 秒`:''}</small></div></li>`}).join('')}</ul></section>`;
 }
 function rCal(){
+function totalCard(){
+  const days=new Set((S.sessions||[]).map(x=>new Date(x.t).toDateString()));
+  const mins=Math.round((S.sessions||[]).reduce((a,x)=>a+(x.dur||0),0));
+  const past=(S.rounds||[]).reduce((a,r)=>a+(r.done?Object.keys(r.done).length:0),0);
+  const totalDays=Math.max(days.size,past+Object.keys(S.done||{}).length);
+  return `<section class="card"><h2>🏆 累積紀錄</h2><div class="grid3">
+   <div class="stat"><b>${totalDays}</b><span>累積運動天數</span></div>
+   <div class="stat"><b>${mins}</b><span>累積分鐘</span></div>
+   <div class="stat"><b>${currentStreak()}</b><span>連續天數 🔥</span></div></div>
+   <p class="note" style="margin-top:8px">第 ${S.round} 輪・總積分 ${S.points} 分，28 天結束也不會歸零，一直累積下去</p></section>`;
+}
   const c=curDay(),n=Object.keys(S.done).length,st=currentStreak();
   let cells='';for(let d=1;d<=28;d++){const dt=dayDate(d),done=S.done[d];
     cells+=`<button type="button" class="cell ${done?'done':''} ${d===c?'today':''} ${RECOVERY.includes(d)?'rec':''}" data-day="${d}"><b>${d}</b>${done?pawSVG('#6F6283'):RECOVERY.includes(d)?'🌿':(d===1||d===28)?'⭐':md(dt)}</button>`}
   const t1=S.tests.d1,t28=S.tests.d28;
   const diff=(a,b,u)=>{if(a==null||b==null)return '—';const x=b-a;return `<b style="color:${x>=0?'#5d6b57':'#9a6a66'}">${x>=0?'+':''}${x}${u}</b>`};
   $('#main').innerHTML=`<section class="card hero"><div class="m">${dogSVG({mood:n?'happy':''})}</div><div><div class="note" style="color:var(--deep);font-weight:700">第 ${S.round} 輪</div><div class="big">${n}<span style="font-size:18px;color:var(--mute)"> / 28 天</span></div><p>連續 ${st} 天 🔥・${n>=28?'挑戰完成！你超棒！':`還差 ${28-n} 天`}</p><div class="bar" style="margin-top:8px"><i style="width:${n/28*100}%"></i></div></div></section>
+  ${totalCard()}
   <section class="card"><h2>🐾 打卡日曆</h2><div class="cal">${cells}</div><p class="note" style="margin-top:10px">點日期可以看那天的課表，或補做。🌿 恢復日・⭐ 體能測試日・紫框是今天</p></section>
   ${monthCard()}
   ${bodyCard()}
